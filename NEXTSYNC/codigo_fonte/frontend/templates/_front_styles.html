@@ -1,0 +1,34 @@
+{# Styles from frontzin_completo, selected for the existing application routes. #}
+{% set front_path = request.url.path %}
+{% set front_css = '' %}
+{% if front_path.startswith('/hub') %}
+  {% set front_css = 'hub/hub.css' %}
+{% elif front_path.startswith('/pedidos') %}
+  {% set front_css = 'pedidos/emitirNF.css' %}
+{% elif front_path.startswith('/pedido/') %}
+  {% set front_css = 'pedido_novo/pedido_novo.css' %}
+{% elif front_path.startswith('/produtos') %}
+  {% set front_css = 'produtos/listar.css' %}
+{% elif front_path.startswith('/nfs') %}
+  {% set front_css = 'nfs/historico.css' %}
+{% elif front_path.startswith('/expedicao') %}
+  {% set front_css = 'expedicao/expedicao.css' %}
+{% elif front_path.startswith('/entregas') %}
+  {% set front_css = 'entregas/entregas.css' %}
+{% elif front_path.startswith('/prorrogacoes') %}
+  {% set front_css = 'prorrogacoes/prorrogacoes.css' %}
+{% elif front_path.startswith('/securitizacao') %}
+  {% set front_css = 'securitizacao/securitizacao.css' %}
+{% elif front_path.startswith('/area-vendedor') or front_path.startswith('/vendedor') %}
+  {% set front_css = 'vendedor/vendedor.css' %}
+{% elif front_path.startswith('/configuracoes') %}
+  {% set front_css = 'configuracoes/configuracoes.css' %}
+{% elif front_path.startswith('/assistente') %}
+  {% set front_css = 'assistente/assistente.css' %}
+{% endif %}
+<script src="/static/front/tema.js"></script>
+{% if front_css %}<link href="/static/front/{{ front_css }}" rel="stylesheet">{% endif %}
+<link href="/static/front/menu.css" rel="stylesheet">
+<link href="/static/front/padrao.css" rel="stylesheet">
+<link href="/static/front/titulos-cards.css" rel="stylesheet">
+<link href="/static/front/integracao.css" rel="stylesheet">

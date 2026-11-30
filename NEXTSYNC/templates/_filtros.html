@@ -1,0 +1,11 @@
+<form method="get" class="d-flex flex-wrap gap-2 align-items-end mt-3">
+  <input class="input-dark" style="max-width:280px;" name="q" value="{{ q or '' }}" placeholder="Buscar…" autocomplete="off">
+  {% if opcoes_status %}
+  <select name="status" class="input-dark" style="max-width:200px;">
+    <option value="">Todos</option>
+    {% for v, rotulo in opcoes_status %}<option value="{{ v }}" {{ 'selected' if status == v }}>{{ rotulo }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <button type="submit" class="btn-outline-dark"><i class="bi bi-search"></i>Filtrar</button>
+  {% if q or status %}<a href="?" class="btn-outline-dark">Limpar</a>{% endif %}
+</form>

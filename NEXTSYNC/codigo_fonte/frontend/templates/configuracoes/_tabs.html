@@ -1,0 +1,21 @@
+{#
+_tabs.html — bloco de navegação por abas das sub-páginas de Configurações.
+
+Uso: {% include "configuracoes/_tabs.html" %} logo abaixo do cabeçalho.
+  A variável 'aba_ativa' deve ser setada no context de cada página
+  ("smtp" | "fiscais" | "usuarios" | "setores") para marcar a aba corrente.
+#}
+<div class="abas">
+  <a class="aba {{ 'ativa' if aba_ativa == 'smtp' else '' }}" href="/configuracoes/smtp">
+    <i class="bi bi-envelope"></i> SMTP
+  </a>
+  <a class="aba {{ 'ativa' if aba_ativa == 'fiscais' else '' }}" href="/configuracoes/fiscais">
+    <i class="bi bi-file-earmark-text"></i> Dados Fiscais
+  </a>
+  <a class="aba {{ 'ativa' if aba_ativa == 'usuarios' else '' }}" href="/configuracoes/usuarios">
+    <i class="bi bi-people"></i> Usuários
+  </a>
+  <a class="aba {{ 'ativa' if aba_ativa == 'setores' else '' }}" href="/configuracoes/setores">
+    <i class="bi bi-diagram-3"></i> Setores
+  </a>
+</div>

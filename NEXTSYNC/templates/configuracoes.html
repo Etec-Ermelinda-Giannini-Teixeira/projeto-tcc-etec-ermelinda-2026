@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Configurações — Bling Automação{% endblock %}
+
+{% block content %}
+
+<!-- ── Cabeçalho ──────────────────────────────────────────────── -->
+<div class="page-header">
+  <h1><i class="bi bi-gear-fill me-2" style="color: var(--primary);"></i>Configurações</h1>
+  <p class="subtitle">Configure o envio de e-mails (SMTP) usado para enviar DANFEs e XMLs após a emissão de NFs.</p>
+</div>
+
+<!-- Mensagens de erro/sucesso vindas de redirect -->
+{% if erro %}
+<div class="alert alert-danger alert-dismissible d-flex align-items-start mb-4" role="alert">
+  <i class="bi bi-exclamation-triangle-fill me-2 mt-1 flex-shrink-0"></i>
+  <div>
+    {% if erro == 'smtp_nao_configurado' %}
+      <strong>SMTP não configurado.</strong> Configure abaixo antes de emitir notas fiscais —
+      os DANFEs e XMLs precisam de um e-mail de envio.
+    {% elif erro.startswith('teste_falhou:') %}
+      <strong>Falha no teste de envio.</strong> {{ erro.split(':', 1)[1] }}
+      <br><span style="font-size:.8rem;">Verifique host, porta, usuário e senha e tente novamente.</span>
+    {% else %}
+      <strong>Erro:</strong> {{ erro }}
+    {% endif %}
+  </div>
+  <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Fechar"></button>
+</div>
+{% endif %}
+
+{% if sucesso %}
+<div class="alert alert-success alert-dismissible d-flex align-items-center mb-4" role="alert">
+  <i class="bi bi-check-circle-fill me-2"></i>
+  <div>
+    {% if sucesso == 'smtp_salvo' %}
+      Configuração SMTP salva com sucesso.
+    {% elif sucesso == 'smtp_removido' %}
+      Configuração SMTP removida.
+    {% elif sucesso == 'teste_enviado' %}
+      E-mail de teste enviado! Verifique a caixa de entrada informada.
+    {% endif %}
+  </div>
+  <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Fechar"></button>
+</div>
+{% endif %}
+
+<!-- ── Card de status atual ───────────────────────────────────── -->
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="card integration-card {% if config %}is-connected{% else %}is-disconnected{% endif %}">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          {% if config %}
+            <span class="badge-emitida">● CONFIGURADO</span>
+          {% else %}
+            <span class="badge-erro">● NÃO CONFIGURADO</span>
+          {% endif %}
+          <span class="fw-semibold" style="font-size:.95rem;">Envio de E-mail (SMTP)</span>
+        </div>
+
+        {% if config %}
+        <p class="mb-0" style="font-size:.83rem; color:#374151;">
+          <i class="bi bi-server me-1 text-muted"></i>
+          <strong>{{ config.smtp_host }}:{{ config.smtp_port }}</strong>
+          &nbsp;—&nbsp; usuário <strong>{{ config.smtp_usuario }}</strong>
+          &nbsp;—&nbsp; remetente <strong>{{ config.email_remetente }}</strong>
+        </p>
+        {% else %}
+        <p class="mb-0" style="font-size:.875rem; color:#374151;">
+          Nenhuma configuração ativa. Preencha o formulário abaixo para habilitar o envio
+          automático de DANFEs e XMLs por e-mail.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Form de configuração ─────────────────────────────────────── -->
+<div class="card mb-4">
+  <div class="card-header bg-white border-bottom py-3 px-4">
+    <span class="fw-semibold" style="font-size:.9rem;">
+      <i class="bi bi-envelope-gear me-1"></i>
+      {% if config %}Atualizar Configuração{% else %}Configurar SMTP{% endif %}
+    </span>
+  </div>
+  <div class="card-body p-4">
+
+    <form action="/configuracoes/smtp" method="post">
+
+      <div class="alert alert-light border mb-3 py-2 px-3" style="font-size:.78rem; color:#64748b;">
+        <i class="bi bi-info-circle text-primary me-1"></i>
+        Estes dados servem <strong>apenas para o envio automático de e-mails</strong>
+        (DANFEs e XMLs). Eles não têm relação com o e-mail/senha usados para
+        fazer login na plataforma — você pode usar um e-mail diferente aqui
+        sem afetar seu acesso.
+      </div>
+
+      <div class="row g-3">
+
+        <div class="col-12 col-md-8">
+          <label for="smtp_host" class="form-label fw-semibold" style="font-size:.875rem;">
+            Servidor SMTP (Host) <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text" id="smtp_host" name="smtp_host" class="form-control"
+            placeholder="smtp.gmail.com" required
+            value="{{ config.smtp_host if config else '' }}"
+          >
+          <div class="form-text" style="font-size:.77rem;">
+            Gmail: <code>smtp.gmail.com</code> &nbsp;|&nbsp; Domínio próprio: consulte seu provedor de e-mail.
+          </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="smtp_port" class="form-label fw-semibold" style="font-size:.875rem;">
+            Porta <span class="text-danger">*</span>
+          </label>
+          <input
+            type="number" id="smtp_port" name="smtp_port" class="form-control"
+            placeholder="587" required
+            value="{{ config.smtp_port if config else 587 }}"
+          >
+          <div class="form-text" style="font-size:.77rem;">Padrão STARTTLS: 587</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="smtp_usuario" class="form-label fw-semibold" style="font-size:.875rem;">
+            Usuário SMTP (login) <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text" id="smtp_usuario" name="smtp_usuario" class="form-control"
+            placeholder="seuemail@gmail.com" required
+            value="{{ config.smtp_usuario if config else '' }}"
+          >
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="email_remetente" class="form-label fw-semibold" style="font-size:.875rem;">
+            E-mail Remetente (campo "De:") <span class="text-danger">*</span>
+          </label>
+          <input
+            type="email" id="email_remetente" name="email_remetente" class="form-control"
+            placeholder="seuemail@gmail.com" required
+            value="{{ config.email_remetente if config else '' }}"
+          >
+          <div class="form-text" style="font-size:.77rem;">
+            <i class="bi bi-exclamation-circle me-1 text-warning"></i>
+            No Gmail, use <strong>o mesmo e-mail</strong> do campo "Usuário SMTP" acima —
+            provedores como o Gmail bloqueiam ou substituem o remetente se ele
+            for diferente da conta autenticada (proteção antispoofing).
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="senha" class="form-label fw-semibold" style="font-size:.875rem;">
+            Senha / Senha de App <span class="text-danger">*</span>
+          </label>
+          <input
+            type="password" id="senha" name="senha" class="form-control"
+            placeholder="{% if config %}•••••••• (deixe preenchido para trocar){% else %}Sua senha ou senha de app{% endif %}"
+            required
+          >
+          <div class="form-text" style="font-size:.77rem;">
+            <i class="bi bi-shield-lock me-1"></i>
+            Senha do e-mail acima (não é a senha do seu login na plataforma).
+            Gmail exige uma <strong>senha de app</strong> (não a senha normal da conta) quando
+            a verificação em duas etapas está ativa.
+            A senha é armazenada de forma criptografada.
+          </div>
+        </div>
+
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary fw-semibold">
+          <i class="bi bi-save me-1"></i>Salvar Configuração
+        </button>
+
+        {% if config %}
+        <form action="/configuracoes/smtp/desativar" method="post" class="d-inline">
+          <button type="submit" class="btn btn-outline-danger">
+            <i class="bi bi-power me-1"></i>Remover Configuração
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+<!-- ── Testar envio (só aparece se já tiver config salva) ───────── -->
+{% if config %}
+<div class="card">
+  <div class="card-header bg-white border-bottom py-3 px-4">
+    <span class="fw-semibold" style="font-size:.9rem;">
+      <i class="bi bi-send-check me-1"></i>Testar Envio
+    </span>
+  </div>
+  <div class="card-body p-4">
+    <p class="mb-3" style="font-size:.83rem; color:#64748b;">
+      Envia um e-mail simples usando a configuração salva acima — confirme que está tudo certo
+      antes de emitir notas fiscais de verdade.
+    </p>
+    <form action="/configuracoes/smtp/testar" method="post" class="row g-2 align-items-end">
+      <div class="col-12 col-md-6">
+        <label for="email_teste" class="form-label fw-semibold" style="font-size:.875rem;">
+          Enviar teste para
+        </label>
+        <input
+          type="email" id="email_teste" name="email_teste" class="form-control"
+          placeholder="seu@email.com" required
+        >
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary fw-semibold">
+          <i class="bi bi-send me-1"></i>Enviar Teste
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

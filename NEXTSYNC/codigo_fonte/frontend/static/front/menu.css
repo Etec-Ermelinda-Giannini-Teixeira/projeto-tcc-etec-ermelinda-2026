@@ -1,0 +1,302 @@
+/* =====================================================
+   MENU / CABEÇALHO COMPARTILHADO
+   Mesmo menu do dashboard, usado em todas as páginas.
+   Variáveis com prefixo --mn- para não conflitar com o
+   CSS de cada página.
+===================================================== */
+
+:root,
+:root[data-theme="light"] {
+  --mn-superficie: #FFFFFF;
+  --mn-cinza: #F1F3F5;
+  --mn-borda: #E2E6EA;
+  --mn-tinta: #12261C;
+  --mn-suave: #5B6772;
+  --mn-verde: #0F8A53;
+  --mn-verde-claro: #E6F3EC;
+  --mn-verde-texto: #0B6E42;
+  --mn-verde-logo: #0F8A53;
+  --mn-sobre-verde: #FFFFFF;
+  --mn-foco: rgba(15, 138, 83, .45);
+}
+
+:root[data-theme="dark"] {
+  --mn-superficie: #0A0D1E;
+  --mn-cinza: #141A2E;
+  --mn-borda: #0F8A53;
+  --mn-tinta: #F8FAFC;
+  --mn-suave: #94A3B8;
+  --mn-verde: #0F8A53;
+  --mn-verde-claro: rgba(18, 225, 147, .12);
+  --mn-verde-texto: #12E193;
+  --mn-verde-logo: #12E193;
+  --mn-sobre-verde: #FFFFFF;
+  --mn-foco: rgba(18, 225, 147, .6);
+}
+
+header.container {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 0 40px;
+  height: 68px;
+  background: var(--mn-superficie);
+  border-bottom: 1px solid var(--mn-borda);
+  font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+}
+
+header.container a { color: inherit; text-decoration: none; }
+header.container button { font: inherit; cursor: pointer; }
+
+header.container :focus-visible {
+  outline: 3px solid var(--mn-foco);
+  outline-offset: 2px;
+}
+
+header.container .logo {
+  position: static;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+header.container #n { color: var(--mn-tinta); }
+header.container #S { color: var(--mn-verde-logo); }
+
+header.container .menu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+header.container .menu::-webkit-scrollbar { display: none; }
+
+header.container .menu a {
+  color: var(--mn-suave);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+header.container .menu a:hover { background: var(--mn-cinza); color: var(--mn-tinta); }
+header.container .menu a.ativo { background: var(--mn-verde-claro); color: var(--mn-verde-texto); }
+
+header.container .avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--mn-verde);
+  color: var(--mn-sobre-verde);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+header.container .logout-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  background: transparent;
+  color: var(--mn-suave);
+  border: 1px solid rgba(148, 163, 184, .45);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .2s, color .2s, border-color .2s;
+}
+header.container .logout-btn svg { width: 17px; height: 17px; }
+header.container .logout-btn:hover {
+  background: rgba(239, 68, 68, .12);
+  color: #ff5c5c;
+  border-color: rgba(239, 68, 68, .6);
+}
+:root[data-theme="light"] header.container .logout-btn { border-color: #CBD3DB; }
+:root[data-theme="light"] header.container .logout-btn:hover {
+  background: rgba(239, 68, 68, .10);
+  color: #C62828;
+  border-color: rgba(198, 40, 40, .5);
+}
+
+header.container .tema {
+  position: static;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--mn-suave);
+  border: 1px solid var(--mn-borda);
+  border-radius: 50%;
+  transition: background .2s, color .2s, border-color .2s;
+}
+header.container .tema:hover { background: var(--mn-cinza); color: var(--mn-tinta); }
+header.container .tema svg { width: 19px; height: 19px; }
+header.container .tema .icone-sol { display: block; }
+header.container .tema .icone-lua { display: none; }
+:root[data-theme="light"] header.container .tema .icone-sol { display: none; }
+:root[data-theme="light"] header.container .tema .icone-lua { display: block; }
+
+@media (max-width: 700px) {
+  header.container { gap: 12px; padding: 0 16px; }
+  header.container .avatar { display: none; }
+}
+
+/* =====================================================
+   MENU COM OPÇÕES (dropdown)
+   Apertar no item abre a lista de opções embaixo dele.
+===================================================== */
+
+header.container .menu .dropdown {
+  position: relative;
+  flex-shrink: 0;
+}
+
+header.container .menu a,
+header.container .menu .dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+header.container .menu .dropdown-toggle {
+  color: var(--mn-suave);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+header.container .menu .dropdown-toggle:hover,
+header.container .menu .dropdown.aberto .dropdown-toggle {
+  background: var(--mn-cinza);
+  color: var(--mn-tinta);
+}
+header.container .menu .dropdown-toggle.ativo {
+  background: var(--mn-verde-claro);
+  color: var(--mn-verde-texto);
+}
+
+/* setinha */
+header.container .menu .dropdown-toggle::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 3px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform .2s, margin .2s;
+}
+header.container .menu .dropdown.aberto .dropdown-toggle::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+/* lista de opções */
+header.container .menu .dropdown-menu {
+  display: none;
+  position: fixed;
+  z-index: 40;
+  min-width: 230px;
+  padding: 6px;
+  background: var(--mn-superficie);
+  border: 1px solid var(--mn-borda);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+}
+header.container .menu .dropdown.aberto .dropdown-menu {
+  display: block;
+}
+
+header.container .menu .dropdown-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--mn-suave);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+header.container .menu .dropdown-menu .dropdown-item:hover {
+  background: var(--mn-cinza);
+  color: var(--mn-tinta);
+}
+header.container .menu .dropdown-menu .dropdown-item.ativo {
+  background: var(--mn-verde-claro);
+  color: var(--mn-verde-texto);
+}
+
+/* =====================================================
+   MENU RECOLHÍVEL
+   Quando a preferência "navbar_visivel=0" está ativa (classe
+   .sem-navbar no <html>), o cabeçalho fica escondido e aparece
+   o botão flutuante. Apertando o botão, o menu abre por cima da
+   página (classe .navbar-temporaria) e fecha ao apertar de novo.
+===================================================== */
+
+.btn-menu-flutuante {
+  display: none;
+  position: fixed;
+  top: 14px;
+  left: 16px;
+  z-index: 30;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  background: var(--mn-superficie);
+  color: var(--mn-tinta);
+  border: 1px solid var(--mn-borda);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.btn-menu-flutuante:hover { background: var(--mn-cinza); }
+.btn-menu-flutuante:focus-visible {
+  outline: 3px solid var(--mn-foco);
+  outline-offset: 2px;
+}
+.btn-menu-flutuante svg { width: 19px; height: 19px; }
+.btn-menu-flutuante .icone-fechar { display: none; }
+
+html.sem-navbar .btn-menu-flutuante { display: grid; }
+html.sem-navbar header.container { display: none; }
+
+/* menu aberto temporariamente, por cima da página */
+html.sem-navbar.navbar-temporaria header.container {
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-left: 72px; /* deixa espaço para o botão */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+}
+html.sem-navbar.navbar-temporaria .btn-menu-flutuante .icone-abrir { display: none; }
+html.sem-navbar.navbar-temporaria .btn-menu-flutuante .icone-fechar { display: block; }
+
+@media (max-width: 700px) {
+  html.sem-navbar.navbar-temporaria header.container { padding-left: 64px; }
+}

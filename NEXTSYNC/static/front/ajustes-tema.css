@@ -1,0 +1,159 @@
+/* =====================================================
+   AJUSTES DE BOTÕES (tema escuro) E CAMPOS DE TEXTO
+
+   1) Botões verdes sólidos no tema escuro: texto escuro
+      (mesmo padrão dos botões de Configurações/Histórico).
+   2) Campos (inputs/selects): fonte, tamanho, espaçamento,
+      cor do texto digitado e placeholder.
+===================================================== */
+
+:root {
+    --fonte-campo: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --campo-texto: #12261C;
+    --campo-placeholder: #8A94A3;
+}
+
+:root[data-theme="dark"] {
+    --campo-texto: #F8FAFC;
+    --campo-placeholder: #64748B;
+}
+
+/* ---------- 1) BOTÕES VERDES NO TEMA ESCURO ---------- */
+:root[data-theme="dark"] :is(
+    .btn-acao,
+    .btn-ajuste,
+    .btn-novo-produto,
+    .btn-continuar,
+    .btn-buscar-cliente,
+    .btn-finalizar,
+    .campo-busca button,
+    .acoes #nf
+) {
+    background: #12DA8E;
+    border-color: #12DA8E;
+    color: #151928;
+}
+
+:root[data-theme="dark"] :is(
+    .btn-acao,
+    .btn-ajuste,
+    .btn-novo-produto,
+    .btn-continuar,
+    .btn-buscar-cliente,
+    .btn-finalizar,
+    .campo-busca button,
+    .acoes #nf
+):hover {
+    background: #0FD084;
+    border-color: #0FD084;
+    color: #151928;
+}
+
+/* contador do botão Finalizar (era branco) */
+:root[data-theme="dark"] .btn-finalizar span {
+    background: #151928;
+    color: #12DA8E;
+}
+
+/* ---------- 2) CAMPOS ---------- */
+
+/* fonte, tamanho e espaçamento do que é digitado */
+body :is(
+    .email #campo,
+    .datanf #campo,
+    #porcentagem,
+    .inptts .opcoes
+) {
+    font-family: var(--fonte-campo);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    caret-color: #12E193;
+}
+
+body .email #campo {
+    padding: 0 16px 0 58px;       /* espaço pro ícone da carta */
+}
+
+body .datanf #campo {
+    padding: 0 56px 0 16px;       /* espaço pro ícone do calendário */
+    position: relative;
+}
+
+body #porcentagem {
+    padding: 0 64px 0 16px;       /* o "%" fica por cima da direita */
+}
+
+body .inptts .opcoes {
+    padding: 0 44px 0 16px;       /* espaço pra setinha */
+    text-overflow: ellipsis;
+}
+
+/* ícone do calendário nativo some, mas o clique continua valendo */
+body .datanf #campo::-webkit-calendar-picker-indicator {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 56px;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* cor do texto digitado no tema escuro (no #porcentagem estava preto) */
+:root[data-theme="dark"] #porcentagem,
+:root[data-theme="dark"] .inptts .opcoes {
+    color: var(--campo-texto);
+}
+
+/* placeholder */
+body :is(.email #campo, .datanf #campo, #porcentagem)::placeholder {
+    color: var(--campo-placeholder);
+    font-weight: 400;
+    opacity: 1;
+}
+
+/* select ainda sem escolha: texto "apagado" como placeholder */
+:root[data-theme="dark"] .inptts .opcoes:invalid,
+:root[data-theme="dark"] .inptts .opcoes:invalid:focus {
+    color: var(--campo-placeholder);
+}
+:root[data-theme="light"] .inptts .opcoes:invalid,
+:root[data-theme="light"] .inptts .opcoes:invalid:focus {
+    color: var(--campo-placeholder);
+}
+
+/* opções da lista sempre com a cor normal */
+:root[data-theme="dark"] .inptts .opcoes option {
+    color: var(--campo-texto);
+}
+
+/* rótulos e dicas da área "Configurações de emissão" */
+body :is(.email, .datanf) {
+    font-family: var(--fonte-campo);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+body :is(.email, .datanf) #dica {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    margin-top: 6px;
+}
+
+/* aviso de pré-validações */
+body .Validacaomsg #escrito {
+    font-family: var(--fonte-campo);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* dica embaixo do campo de percentual */
+body p.dica {
+    font-family: var(--fonte-campo);
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: 6px;
+}

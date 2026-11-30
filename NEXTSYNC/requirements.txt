@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg                 
+python-jose[cryptography]
+cryptography
+bcrypt
+httpx
+python-dotenv
+jinja2
+python-multipart
+aiofiles
+pydantic[email]
+pypdf
+alembic             
+reportlab
+pypdf    

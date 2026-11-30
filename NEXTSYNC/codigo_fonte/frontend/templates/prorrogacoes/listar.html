@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Prorrogações{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-calendar2-plus me-2"></i>Prorrogações</h1>
+<p class="subtitle">Títulos ainda não entregues. Atrasados aparecem primeiro.</p></div>
+{% if sucesso %}<div class="alerta alerta-success"><i class="bi bi-check-circle-fill"></i><span>Prorrogação enviada à securitizadora.</span></div>{% endif %}
+{% if erro %}<div class="alerta alerta-danger"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ erro }}</span></div>{% endif %}
+
+<div class="tabela-produtos mt-3"><div class="table-scroll"><table>
+  <thead><tr><th>NF</th><th>Cliente</th><th>Boletos</th><th>Prazo entrega</th><th>Situação</th><th></th></tr></thead>
+  <tbody>
+  {% for g in grupos %}
+    <tr>
+      <td class="mono">{{ g.numero_nf or g.nf_id }}</td><td>{{ g.cliente }}</td>
+      <td>
+        {% for x in g.itens %}
+          <div style="font-size:.78rem;">{{ x.i.numero_boleto or x.i.id }} · {{ x.i.vencimento.strftime('%d/%m/%Y') }} · R$ {{ '%.2f'|format(x.i.valor|float) | replace('.', ',') }}</div>
+        {% endfor %}
+      </td>
+      <td>{{ g.prazo.strftime('%d/%m/%Y') }}</td>
+      <td>{% if g.situacao == 'atrasada' %}<span class="badge-erro">Atrasada</span>{% else %}<span class="badge-warning">Pendente</span>{% endif %}</td>
+      <td><a href="/prorrogacoes/nova?nf_id={{ g.nf_id }}" class="btn-icone-cfg" title="Prorrogar"><i class="bi bi-calendar2-plus"></i></a></td>
+    </tr>
+  {% else %}<tr><td colspan="6" class="text-muted-app">Nada pendente.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+
+<div class="tabela-produtos mt-4">
+  <div class="tabela-topo"><h2>Histórico</h2></div>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Data</th><th>NF</th><th>Cliente</th><th>De</th><th>Para</th><th>Enviado a</th></tr></thead>
+    <tbody>
+    {% for h in historico %}
+      <tr><td>{{ h.created_at.strftime('%d/%m/%Y %H:%M') }}</td><td class="mono">{{ h.nf_id_bling }}</td><td>{{ h.cliente_nome }}</td>
+          <td>{{ h.vencimento_original.strftime('%d/%m/%Y') }}</td><td>{{ h.novo_vencimento.strftime('%d/%m/%Y') }}</td><td>{{ h.enviado_para }}</td></tr>
+    {% else %}<tr><td colspan="6" class="text-muted-app">Nenhuma prorrogação.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Expedição — Confirmação{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-clipboard-check me-2" style="color: var(--primary);"></i>Confirmação</h1>
+  <p class="subtitle">Itens selecionados — copie o texto da CC-e quando necessário e cole no painel Bling.</p>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white border-bottom py-3 px-4">
+    <span class="fw-semibold" style="font-size:.9rem;">Itens Selecionados</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-app mb-0">
+      <thead>
+        <tr>
+          <th>NF (Bling)</th>
+          <th>Volumes</th>
+          <th>Texto da Carta de Correção</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in itens %}
+        <tr>
+          <td class="mono">#{{ item.nf_id_bling }}</td>
+          <td>{{ item.volumes }}</td>
+          <td>
+            {% if item.texto_cce %}
+            <div class="d-flex align-items-center gap-2">
+              <code class="flex-grow-1" style="font-size:.8rem; white-space:normal;">{{ item.texto_cce }}</code>
+              <button type="button"
+                      class="btn btn-sm btn-outline-primary btn-copiar-cce flex-shrink-0"
+                      data-texto="{{ item.texto_cce }}"
+                      title="Copiar texto">
+                <i class="bi bi-clipboard"></i>
+              </button>
+            </div>
+            {% else %}
+            <span class="text-muted">— (sem CC-e)</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer bg-light border-top py-2 px-4" style="font-size:.78rem; color:#64748b;">
+    <i class="bi bi-info-circle me-1"></i>
+    O texto da CC-e não é enviado automaticamente ao Bling — copie e cole manualmente
+    no formulário de Carta de Correção da respectiva NF, no painel Bling.
+  </div>
+</div>
+
+<!-- Form de romaneio — mesmo já existente da Parte 5 -->
+<form action="/expedicao/pdf-completo" method="post" class="d-inline">
+  {% for item in itens %}
+  <input type="hidden" name="nf_ids" value="{{ item.nf_id_bling }}">
+  <input type="hidden" name="volumes_{{ item.nf_id_bling }}" value="{{ item.volumes }}">
+  {% endfor %}
+  <button type="submit" class="btn btn-primary mt-3">
+    <i class="bi bi-file-earmark-pdf me-1"></i>Baixar PDF Completo (DANFE + Romaneios)
+  </button>
+</form>
+
+<a href="/expedicao/enderecos?{% for item in itens %}nf_ids={{ item.nf_id_bling }}{% if not loop.last %}&{% endif %}{% endfor %}"
+   class="btn btn-outline-secondary mt-3">
+  <i class="bi bi-geo-alt me-1"></i>Ver Endereços de Entrega
+</a>
+
+<a href="/expedicao/" class="btn btn-outline-secondary mt-3">
+  <i class="bi bi-arrow-left me-1"></i>Voltar
+</a>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    "use strict";
+    document.querySelectorAll(".btn-copiar-cce").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            navigator.clipboard.writeText(btn.dataset.texto).then(function () {
+                const iconOriginal = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check-lg"></i>';
+                setTimeout(function () { btn.innerHTML = iconOriginal; }, 1200);
+            });
+        });
+    });
+})();
+</script>
+{% endblock %}

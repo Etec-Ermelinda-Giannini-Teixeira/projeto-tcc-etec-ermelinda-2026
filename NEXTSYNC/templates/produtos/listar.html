@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Atualizar Preços — Bling Automação{% endblock %}
+
+{% block content %}
+
+<!-- ── Cabeçalho ──────────────────────────────────────────────── -->
+<div class="titulopag"><i class="bi bi-tags"></i><p class="mb-0">Atualizar Preços em Massa</p></div>
+<div class="Subtpag">Filtre por categoria, revise os produtos e aplique o ajuste de percentual.</div>
+<a href="/produtos/remanejar" class="btn-outline-dark mt-2"><i class="bi bi-arrow-left-right"></i>Remanejar categoria</a>
+<a href="/produtos/manual" class="btn-outline-dark mt-2"><i class="bi bi-tag"></i>Preços manuais</a>
+
+<!-- Erro de integração inativa -->
+{% if erro %}
+<div class="alerta alerta-warning mt-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <div>
+    {{ erro }}
+    <a href="/dashboard" class="fw-semibold" style="color: var(--accent); text-decoration: underline;">Ir para o Dashboard →</a>
+  </div>
+</div>
+{% endif %}
+
+{% if not erro %}
+
+<!-- ── Passo 1: Filtro por categoria ────────────────────────── -->
+<div class="inputs2 card-dark mt-3" style="height:auto; padding: 1.5rem;">
+
+  <span id="titulo2"><i class="bi bi-filter me-1"></i>Passo 1 — Selecionar Categoria</span>
+
+  <form action="/produtos/" method="get" class="inptts mt-3 flex-wrap align-items-end">
+    <div style="flex: 1 1 320px;" class="campo-grupo">
+      <label for="categoria_id">Categoria de Produtos</label>
+      <select id="categoria_id" name="categoria_id" class="opcoes input-dark select-dark-arrow" required>
+        <option value="" disabled {% if not categoria_selecionada %}selected{% endif %}>
+          — Escolha uma categoria —
+        </option>
+        {% for cat in categorias %}
+        <option
+          value="{{ cat.id }}"
+          {% if categoria_selecionada == cat.id | string %}selected{% endif %}
+        >
+          {{ cat.descricao }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="submit" class="{{ 'btn-outline-dark' if categoria_selecionada else 'btn-acao' }}">
+      <span>Filtrar Produtos</span>
+      <span class="seta">→</span>
+    </button>
+  </form>
+
+</div>
+
+<!-- ── Passo 2: Preview + Aplicar (só aparece com categoria selecionada) -->
+{% if categoria_selecionada %}
+
+<div class="tabela-produtos mt-4">
+  <div class="tabela-topo">
+    <h2>
+      Produtos Encontrados
+      {% if produtos %}<span>({{ produtos | length }})</span>{% endif %}
+    </h2>
+  </div>
+
+  {% if produtos %}
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nome do Produto</th>
+          <th class="text-end">Preço Atual (R$)</th>
+          <th>Situação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for produto in produtos %}
+        <tr>
+          <td class="mono">{{ produto.codigo or '—' }}</td>
+          <td class="fw-semibold">{{ produto.nome or '—' }}</td>
+          <td class="text-end">
+            {% if produto.preco %}
+              <strong>{{ '%.2f'|format(produto.preco | float) | replace('.', ',') }}</strong>
+            {% else %}
+              <span class="text-muted-app">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if produto.situacao == 'A' or produto.situacao == 'Ativo' %}
+              <div class="status ativo">Ativo</div>
+            {% else %}
+              <div class="status inativo">Inativo</div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-box-seam"></i>
+    <p class="fw-semibold mb-1">Nenhum produto nesta categoria</p>
+    <p style="font-size:.85rem;">Selecione outra categoria ou verifique o cadastro no Bling.</p>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- ── Passo 2: Form de atualização ────────────────────────── -->
+{% if produtos %}
+<div class="inputs2 card-dark mt-4" style="height:auto; padding: 1.5rem;">
+  <span id="titulo2"><i class="bi bi-percent me-1"></i>Passo 2 — Aplicar Ajuste de Preço</span>
+
+  <form action="/produtos/atualizar" method="post" class="mt-3">
+    <!-- Mantém a categoria selecionada no POST -->
+    <input type="hidden" name="categoria_id" value="{{ categoria_selecionada }}">
+
+    <div class="inp2 flex-wrap">
+
+      <div class="Porc campo-percentual">
+        <input
+          type="number"
+          id="percentual"
+          name="percentual"
+          class="input-dark"
+          placeholder="Ex: 10.5"
+          step="0.01"
+          min="-99.99"
+          max="1000"
+          required
+          style="width: 16rem;"
+        >
+        <span class="sufixo">%</span>
+      </div>
+
+      <button type="submit" class="btn-ajuste">
+        <span>Aplicar em {{ produtos | length }} Produto{{ 's' if produtos | length != 1 else '' }}</span>
+        <span class="seta">→</span>
+      </button>
+    </div>
+
+    <p class="dica" style="font-size:.78rem;">Positivo = Aumento | Negativo = Desconto</p>
+
+    <!-- Aviso de operação irreversível -->
+    <div class="validacao-msg" style="margin-top: .5rem;">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span><strong>Atenção:</strong> esta operação atualiza o preço diretamente no Bling via API.
+      Confirme o percentual antes de continuar. O histórico ficará salvo no sistema.</span>
+    </div>
+
+  </form>
+
+</div>
+{% endif %}
+
+{% endif %} {# fim if categoria_selecionada #}
+
+{% endif %} {# fim if not erro #}
+
+{% endblock %}
+

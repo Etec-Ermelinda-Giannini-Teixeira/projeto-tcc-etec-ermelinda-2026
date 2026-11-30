@@ -1,0 +1,89 @@
+/* =====================================================
+   TÍTULOS DOS CARDS (os de dentro das divs, não os
+   títulos de cada página)
+
+   Fonte: Manrope (já carregada em todas as páginas).
+   Para trocar a fonte de todos de uma vez, mude só a
+   variável --fonte-titulo-card abaixo.
+
+   Só mexe em fonte/tamanho/peso: as cores continuam
+   as de cada tema.
+===================================================== */
+
+:root {
+    --fonte-titulo-card: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ---------- fonte ---------- */
+body :is(
+    .tabela-topo h2,
+    .inputs #titulo,
+    #titulo2,
+    .mensagem #titulo,
+    .titulo-tabela,
+    .titulo-tabela span,
+    .label-campo,
+    .estado-vazio h2,
+    .status-card h2,
+    .card-titulo,
+    .titulo-card-usuario,
+    .titulo-permissoes,
+    .integracao .titulo,
+    .acoes .titulo,
+    .pp-titulo
+) {
+    font-family: var(--fonte-titulo-card);
+    letter-spacing: -.01em;
+}
+
+/* ---------- tamanho (um pouco menores) ---------- */
+
+/* era 16px */
+body :is(
+    .tabela-topo h2,
+    .estado-vazio h2,
+    .card-titulo,
+    .titulo-card-usuario,
+    .integracao .titulo,
+    .acoes .titulo,
+    .pp-titulo
+) {
+    font-size: 14px;
+}
+
+/* era 1.3vw / 1vw / 16px */
+body .inputs #titulo,
+body #titulo2,
+body .mensagem #titulo {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* era 17px */
+body .status-card h2 {
+    font-size: 15px;
+}
+
+/* era 13px */
+body .titulo-tabela,
+body .titulo-tabela span {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* era 14px */
+body .label-campo {
+    font-size: 13px;
+}
+
+/* era 12px */
+body .titulo-permissoes {
+    font-size: 11px;
+}
+
+body .pp-titulo { font-weight: 700; }
+
+/* texto dos passos do card "Primeiros passos" */
+body .pp-texto {
+    font-family: var(--fonte-titulo-card);
+}

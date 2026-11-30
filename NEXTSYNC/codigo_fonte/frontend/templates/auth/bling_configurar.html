@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configurar Integração Bling — Next SYNC</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/static/css/style.css" rel="stylesheet">
+  {% include "_front_styles.html" %}
+</head>
+<body class="nextsync auth-page" data-interface="nextsync-v2">
+{% include "_auth_header.html" %}
+
+<div class="auth-wrapper" style="align-items:flex-start; padding-top:3rem;">
+  <div class="auth-card" style="max-width:640px;">
+
+    <div class="auth-intro"><h1>Conectar o Bling</h1><p>Etapa 2 de 2 · Configure a integração da sua empresa.</p></div>
+
+    {% if erro %}
+    <div class="alert alert-danger d-flex align-items-center mb-3" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <span>
+        {% if erro == 'configure_antes' %}
+          Configure suas credenciais Bling antes de continuar.
+        {% else %}
+          {{ erro }}
+        {% endif %}
+      </span>
+    </div>
+    {% endif %}
+
+    <!-- Mini-tutorial -->
+    <div class="alert alert-light border mb-4" style="font-size:.85rem;">
+      <p class="fw-semibold mb-2">
+        <i class="bi bi-info-circle text-primary me-1"></i>
+        Como obter seu Client ID e Client Secret:
+      </p>
+      <ol class="mb-0 ps-3">
+        <li>Acesse <strong>bling.com.br</strong> e faça login na sua conta.</li>
+        <li>Vá em <strong>Configurações → Aplicativos → Meus Aplicativos</strong>.</li>
+        <li>Clique em <strong>"Novo Aplicativo"</strong> (ou use um já existente).</li>
+        <li>
+          No campo <strong>URL de Redirecionamento</strong>, cole exatamente:
+          <br>
+          <code style="font-size:.78rem; word-break:break-all;">{{ redirect_uri_sugerida }}</code>
+        </li>
+        <li>Salve e copie o <strong>Client ID</strong> e o <strong>Client Secret</strong> gerados.</li>
+        <li>Cole os dois abaixo.</li>
+      </ol>
+    </div>
+
+    {% if app_existente %}
+    <div class="alert alert-success d-flex align-items-center mb-3" style="font-size:.83rem;" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      <span>Você já tem credenciais configuradas. Preencha abaixo para atualizá-las.</span>
+    </div>
+    {% endif %}
+
+    <form action="/auth/bling/configurar" method="post" novalidate>
+
+      <div class="mb-3">
+        <label for="client_id" class="form-label fw-semibold" style="font-size:.875rem;">
+          Client ID <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          id="client_id"
+          name="client_id"
+          class="form-control"
+          placeholder="Cole aqui o Client ID do seu app Bling"
+          value="{{ app_existente.client_id if app_existente else '' }}"
+          required
+        >
+      </div>
+
+      <div class="mb-3">
+        <label for="client_secret" class="form-label fw-semibold" style="font-size:.875rem;">
+          Client Secret <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          id="client_secret"
+          name="client_secret"
+          class="form-control"
+          placeholder="Cole aqui o Client Secret do seu app Bling"
+          value="{{ app_existente.client_secret if app_existente else '' }}"
+          required
+        >
+        <div class="form-text" style="font-size:.77rem;">
+          <i class="bi bi-shield-lock me-1"></i>Fica salvo apenas no seu ambiente — não é compartilhado com outras empresas.
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="redirect_uri" class="form-label fw-semibold" style="font-size:.875rem;">
+          URL de Redirecionamento
+          <span class="text-muted fw-normal">(opcional — usa o padrão se deixar em branco)</span>
+        </label>
+        <input
+          type="text"
+          id="redirect_uri"
+          name="redirect_uri"
+          class="form-control"
+          placeholder="{{ redirect_uri_sugerida }}"
+          value="{{ app_existente.redirect_uri if app_existente else '' }}"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+        <i class="bi bi-save me-1"></i>Salvar e Continuar
+      </button>
+
+    </form>
+
+  </div>
+</div>
+
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/front/interface.js" defer></script>
+</body>
+</html>

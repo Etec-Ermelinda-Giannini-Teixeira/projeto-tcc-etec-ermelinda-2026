@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Configurações — SMTP{% endblock %}
+
+{% block content %}
+<div class="cabecalho-config">
+  <div>
+    <h1><i class="bi bi-gear-fill"></i>Configurações</h1>
+    <p>Configure o envio de e-mails (SMTP) usado para enviar DANFEs e XMLs após a emissão de NFs.</p>
+  </div>
+</div>
+
+{% include "configuracoes/_tabs.html" %}
+
+{% if sucesso == "smtp_salvo" %}
+<div class="alerta alerta-success mt-3" role="alert">
+  <i class="bi bi-check-circle-fill"></i>
+  <span>Configurações SMTP salvas com sucesso!</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% elif sucesso == "smtp_desativado" %}
+<div class="alerta alerta-success mt-3" role="alert">
+  <i class="bi bi-check-circle-fill"></i>
+  <span>SMTP desativado.</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% elif sucesso == "smtp_testado" %}
+<div class="alerta alerta-success mt-3" role="alert">
+  <i class="bi bi-check-circle-fill"></i>
+  <span>E-mail de teste enviado com sucesso!</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% endif %}
+
+{% if erro == "smtp_teste_falha" %}
+<div class="alerta alerta-danger mt-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span>Falha ao enviar e-mail de teste. Verifique as configurações.</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% endif %}
+
+{% if erro == "smtp_nao_configurado" %}
+<div class="alerta alerta-danger mt-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span>"Configure o SMTP antes de emitir notas fiscais."</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% endif %}
+
+{% if erro == "senha_obrigatoria" %}
+<div class="alerta alerta-danger mt-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span>Configure o SMTP antes de emitir notas fiscais. Senha Obrigatoria</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% endif %}
+
+<!-- Status da conexão SMTP -->
+<div class="status-card">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h2>Status do SMTP</h2>
+      <p>
+        {% if smtp_config and smtp_config.ativo %}
+          <span class="status-pill ativo-status">Conectado</span>
+          Servidor: {{ smtp_config.servidor }}:{{ smtp_config.porta }}
+        {% else %}
+          <span class="status-pill inativo-status">Desconectado</span>
+          Configure as credenciais SMTP para habilitar o envio de e-mails.
+        {% endif %}
+      </p>
+    </div>
+    {% if smtp_config and smtp_config.ativo %}
+    <form method="POST" action="/configuracoes/smtp/desativar">
+      <button type="submit" class="btn-secundario-cfg">
+        <i class="bi bi-power"></i> Desativar
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Formulário de configuração SMTP -->
+<div class="card-config">
+  <div class="card-titulo"><i class="bi bi-envelope-fill"></i>Configurações do Servidor</div>
+  <form method="POST" action="/configuracoes/smtp" class="formulario-grid">
+
+      <div class="campo-cfg" style="grid-column: span 2;">
+        <label for="servidor">Servidor SMTP *</label>
+        <input type="text" id="servidor" name="servidor"
+               value="{{ smtp_config.servidor if smtp_config else '' }}"
+               required placeholder="smtp.exemplo.com">
+      </div>
+
+      <div class="campo-cfg">
+        <label for="porta">Porta *</label>
+        <input type="number" id="porta" name="porta"
+               value="{{ smtp_config.porta if smtp_config else '587' }}"
+               required placeholder="587">
+      </div>
+
+      <div class="campo-cfg">
+        <label for="usuario">Usuário *</label>
+        <input type="text" id="usuario" name="usuario"
+               value="{{ smtp_config.usuario if smtp_config else '' }}"
+               required placeholder="usuario@exemplo.com">
+      </div>
+
+      <div class="campo-cfg">
+        <label for="senha">Senha *</label>
+        <input type="password" id="senha" name="senha"
+               placeholder="{% if smtp_config %}Deixe em branco para manter{% else %}Senha do SMTP{% endif %}"
+               {% if not smtp_config %}required{% endif %}>
+      </div>
+
+      <div class="campo-cfg">
+        <label for="remetente_nome">Nome do Remetente</label>
+        <input type="text" id="remetente_nome" name="remetente_nome"
+               value="{{ smtp_config.remetente_nome if smtp_config else '' }}"
+               placeholder="Minha Empresa">
+      </div>
+
+      <div class="campo-cfg">
+        <label for="remetente_email">E-mail do Remetente *</label>
+        <input type="email" id="remetente_email" name="remetente_email"
+               value="{{ smtp_config.remetente_email if smtp_config else '' }}"
+               required placeholder="noreply@exemplo.com">
+      </div>
+
+      <div class="acoes-cfg" style="grid-column: span 2; padding-left: 0;">
+        <button type="submit" class="btn-verde">
+          <i class="bi bi-floppy"></i> Salvar Configurações
+        </button>
+      </div>
+
+  </form>
+</div>
+
+<!-- Testar envio (form separado — POST /configuracoes/smtp/testar só espera email_teste) -->
+{% if smtp_config and smtp_config.ativo %}
+<div class="card-config mt-4">
+  <div class="card-titulo"><i class="bi bi-send-check"></i>Testar Envio</div>
+  <div class="formulario-vertical">
+    <p style="color: var(--text-muted); font-size:.8rem; margin-bottom: .8rem;">
+      Envia um e-mail simples usando a configuração salva acima — confirme que está tudo certo
+      antes de emitir notas fiscais de verdade.
+    </p>
+    <form method="POST" action="/configuracoes/smtp/testar" class="d-flex flex-wrap gap-2 align-items-end">
+      <div class="campo-cfg" style="flex: 1 1 260px;">
+        <label for="email_teste">Enviar teste para</label>
+        <input type="email" id="email_teste" name="email_teste" placeholder="seu@email.com" required>
+      </div>
+      <button type="submit" class="btn-secundario-cfg" style="margin-bottom: 0;">
+        <i class="bi bi-send"></i> Enviar Teste
+      </button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

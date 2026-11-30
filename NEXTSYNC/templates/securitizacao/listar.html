@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Operações{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1><i class="bi bi-cash-coin me-2" style="color: var(--primary);"></i>Operações</h1>
+        <p class="subtitle">Todas as operações registradas, com avisos de prorrogação e canhoto.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+        <a href="/securitizacao/securitizadoras" class="btn-outline-dark"><i class="bi bi-bank"></i>Securitizadoras</a>
+        <a href="/securitizacao/nova" class="btn-acao"><span>Nova Operação</span><span class="seta">→</span></a>
+    </div>
+</div>
+
+{% if sucesso == "operacao_iniciada" %}
+<div class="alerta alerta-success"><i class="bi bi-check-circle-fill"></i><span>Operação iniciada! As NFs estão sendo emitidas — esta página atualiza sozinha.</span></div>
+{% endif %}
+{% if erro %}
+<div class="alerta alerta-danger"><i class="bi bi-exclamation-triangle-fill"></i>
+  <span>{% if erro == 'operacao_nao_encontrada' %}Operação não encontrada.{% else %}{{ erro }}{% endif %}</span></div>
+{% endif %}
+
+<!-- Resumo -->
+<div class="row row-cols-1 row-cols-md-3 g-3 mt-1">
+  <div class="col"><div class="card hub-card {{ 'hub-alerta' if resumo.processando else 'hub-ok' }} h-100"><div class="card-body">
+    <div class="text-muted-app" style="font-size:.8rem;"><i class="bi bi-hourglass-split me-1"></i>Em processamento</div>
+    <div class="hub-card-numero">{{ resumo.processando }}</div></div></div></div>
+  <div class="col"><div class="card hub-card {{ 'hub-alerta' if resumo.atrasadas else 'hub-ok' }} h-100"><div class="card-body">
+    <div class="text-muted-app" style="font-size:.8rem;"><i class="bi bi-calendar2-x me-1"></i>Prorrogação necessária</div>
+    <div class="hub-card-numero">{{ resumo.atrasadas }}</div></div></div></div>
+  <div class="col"><div class="card hub-card {{ 'hub-alerta' if resumo.sem_canhoto else 'hub-ok' }} h-100"><div class="card-body">
+    <div class="text-muted-app" style="font-size:.8rem;"><i class="bi bi-paperclip me-1"></i>Canhotos pendentes</div>
+    <div class="hub-card-numero">{{ resumo.sem_canhoto }}</div></div></div></div>
+</div>
+
+{% include "_filtros.html" %}
+
+<div class="tabela-produtos mt-4">
+    <div class="tabela-topo"><h2>Operações</h2></div>
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th><th>Data base</th><th>Securitizadora</th>
+                    <th class="text-end">Bruto</th><th class="text-end">Líquido</th>
+                    <th>Status</th><th>Avisos</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in operacoes %}
+                {% set a = avisos.get(o.id) or {} %}
+                <tr>
+                    <td>{{ o.id }}</td>
+                    <td>{{ o.data_operacao.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ o.securitizadora.nome }}</td>
+                    <td class="text-end">{{ '%.2f'|format(o.valor_bruto|float) | replace('.', ',') }}</td>
+                    <td class="text-end">{{ '%.2f'|format(o.valor_liquido|float) | replace('.', ',') }}</td>
+                    <td>{% if o.status == 'concluida' %}<span class="badge-ok">Concluída</span>
+                        {% elif o.status == 'processando' %}<span class="badge-warning">Processando</span>
+                        {% elif o.status == 'parcial' %}<span class="badge-warning">Parcial</span>
+                        {% else %}<span class="badge-erro">Erro</span>{% endif %}</td>
+                    <td>
+                        {% if a.get('atrasadas') %}<a href="/securitizacao/{{ o.id }}"><span class="badge-erro">{{ a.atrasadas }} prorrogar</span></a>{% endif %}
+                        {% if a.get('sem_canhoto') %}<a href="/securitizacao/{{ o.id }}"><span class="badge-warning">{{ a.sem_canhoto }} canhoto</span></a>{% endif %}
+                        {% if not a.get('atrasadas') and not a.get('sem_canhoto') %}<span class="text-muted-app">—</span>{% endif %}
+                    </td>
+                    <td><a href="/securitizacao/{{ o.id }}" class="btn-icone-cfg" title="Abrir operação"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-muted-app">Nenhuma operação ainda. Clique em "Nova Operação".</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "_paginacao.html" %}
+{% endblock %}
+
+{% block scripts %}
+{% if resumo.processando %}
+<script>setTimeout(function () { location.reload(); }, 5000);</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Usuários{% endblock %}
+
+{% block content %}
+<div class="cabecalho-config align-start">
+  <div>
+    <h1><i class="bi bi-people"></i>Usuários</h1>
+    <p>Gerencie os usuários e seus acessos à plataforma.</p>
+  </div>
+  <a href="novo" class="btn-verde">
+    <i class="bi bi-plus-circle"></i> Novo Usuário
+  </a>
+</div>
+
+{% include "configuracoes/_tabs.html" %}
+
+{% if sucesso == "usuario_criado" %}
+<div class="alerta alerta-success mt-3" role="alert"><i class="bi bi-check-circle-fill"></i><span>Usuário criado com sucesso!</span><button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button></div>
+{% elif sucesso == "usuario_editado" %}
+<div class="alerta alerta-success mt-3" role="alert"><i class="bi bi-check-circle-fill"></i><span>Usuário atualizado com sucesso!</span><button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button></div>
+{% elif sucesso == "usuario_excluido" %}
+<div class="alerta alerta-success mt-3" role="alert"><i class="bi bi-check-circle-fill"></i><span>Usuário excluído com sucesso!</span><button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button></div>
+{% elif sucesso == "senha_resetada" %}
+<div class="alerta alerta-success mt-3" role="alert"><i class="bi bi-check-circle-fill"></i><span>Senha resetada com sucesso!</span><button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button></div>
+{% elif sucesso == "usuario_ativado" %}
+<div class="alerta alerta-success mt-3" role="alert"><i class="bi bi-check-circle-fill"></i><span>Usuário ativado.</span><button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button></div>
+{% elif sucesso == "usuario_inativado" %}
+<div class="alerta alerta-warning mt-3" role="alert"><i class="bi bi-exclamation-triangle"></i><span>Usuário inativado.</span><button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button></div>
+{% endif %}
+
+{% if erro %}
+<div class="alerta alerta-danger mt-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span>
+    {% if erro == "email_em_uso" %}
+    Já existe um usuário com este e-mail.
+    {% elif erro == "usuario_nao_encontrado" %}
+    Usuário não encontrado.
+    {% else %}
+    {{ erro }}
+    {% endif %}
+  </span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% endif %}
+
+{% if usuarios %}
+<div class="tabela-container-cfg mt-3">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Setor</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for usuario in usuarios %}
+        <tr>
+          <td><strong>{{ usuario.nome }}</strong></td>
+          <td class="text-muted-app">{{ usuario.email }}</td>
+          <td>
+            {{ usuario.cargo.nome if usuario.cargo else "—" }}
+            {% if usuario.cargo and usuario.cargo.eh_vendedor %}
+            <i class="bi bi-person-badge text-muted-app ms-1"
+               title="Setor Vendedor — vinculado a um vendedor no Bling"></i>
+            {% endif %}
+          </td>
+          <td>
+            {% if usuario.status == "ativo" %}
+              <span class="status-pill ativo-status">Ativo</span>
+            {% else %}
+              <span class="status-pill inativo-status">Inativo</span>
+            {% endif %}
+          </td>
+          <td>
+            {#
+            Reset de senha foi retirado desta tela — o form aqui
+            não enviava o campo "nova_senha" (só um botão),
+            causando erro 422 "Field required" no backend.
+            Editar senha agora acontece só dentro da tela de
+            edição (form.html), onde existe o input.
+            #}
+            <div class="botoes-tabela-cfg">
+              <a href="{{ usuario.id }}/editar" class="btn-icone-cfg" title="Editar dados e senha">
+                <i class="bi bi-pencil"></i>
+              </a>
+
+              {% if usuario.status == "ativo" %}
+              <form method="POST" action="{{ usuario.id }}/inativar" class="d-inline"
+                    onsubmit="return confirm('Deseja inativar este usuário?');">
+                <button type="submit" class="btn-icone-cfg" title="Inativar">
+                  <i class="bi bi-person-dash"></i>
+                </button>
+              </form>
+              {% else %}
+              <form method="POST" action="{{ usuario.id }}/ativar" class="d-inline">
+                <button type="submit" class="btn-icone-cfg sucesso" title="Ativar">
+                  <i class="bi bi-person-check"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="tabela-container-cfg mt-3">
+  <div class="empty-state">
+    <i class="bi bi-people"></i>
+    <p class="fw-semibold mb-1">Nenhum usuário cadastrado ainda.</p>
+    <a href="novo" class="btn-verde" style="display: inline-flex; margin-top: .5rem;">
+      <i class="bi bi-plus-circle"></i> Criar primeiro usuário
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

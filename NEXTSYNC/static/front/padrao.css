@@ -1,0 +1,134 @@
+/* =====================================================
+   PADRÃO DE TÍTULO, SUBTÍTULO E BOTÕES
+   Referência: página de Histórico (nfs/historico.html)
+
+   - título da página ..... 25px / 700
+   - subtítulo ............ 14px / 400
+   - botões ............... 40px de altura, fonte 13px / 600,
+                            padding 0 16px, raio 5px
+   - fonte ................ Arial
+
+   Carregado depois do CSS de cada página. Só mexe em
+   tamanho/fonte, as cores continuam as de cada tema.
+===================================================== */
+
+/* ---------- TÍTULO ---------- */
+body .titulopag,
+body .titulopag p,
+body .titulopag span,
+body .page-title h1,
+body .cabecalho h1 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+body .cabecalho h1 i {
+    font-size: 24px;
+}
+
+/* ---------- SUBTÍTULO ---------- */
+body .Subtpag,
+body .Subtpag p,
+body .page-title p,
+body .cabecalho p {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+body .Subtpag {
+    margin-top: 6px;
+}
+
+body .Subtpag p {
+    margin-top: 0;
+}
+
+/* ---------- BOTÕES ---------- */
+body :is(
+    .btn-acao,
+    .btn-ajuste,
+    .btn-novo-produto,
+    .btn-continuar,
+    .btn,
+    .btn-buscar-cliente,
+    .btn-finalizar,
+    .btn-adicionar,
+    .campo-busca button
+) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 5px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* botões que tinham largura em vw: agora acompanham o texto */
+body :is(.btn-acao, .btn-ajuste, .btn-novo-produto, .btn-continuar, .btn-buscar-cliente) {
+    width: auto;
+}
+
+body :is(.btn-acao, .btn-ajuste) .seta {
+    font-size: 15px;
+}
+
+@media (max-width: 600px) {
+
+    body .titulopag,
+    body .titulopag p,
+    body .titulopag span,
+    body .page-title h1,
+    body .cabecalho h1 {
+        font-size: 21px;
+    }
+
+    body .Subtpag,
+    body .Subtpag p,
+    body .page-title p,
+    body .cabecalho p {
+        font-size: 13px;
+    }
+}
+
+
+/* botão ao lado de campo maior (filtros): centralizado na linha */
+body .inptts .btn-acao {
+    align-self: center;
+    margin-top: 0;
+}
+
+
+/* ---------- ALINHAMENTO BOTÃO x INPUT ---------- */
+
+/* busca (cliente / produto): botão com a mesma altura do input */
+body :is(.cliente-busca, .campo-busca) {
+    align-items: stretch;
+}
+
+body :is(.cliente-busca .btn-buscar-cliente, .campo-busca button) {
+    height: auto;
+    min-height: 40px;
+    align-self: stretch;
+}
+
+/* filtros com select: a margem sai do select e vai pra linha,
+   assim o botão fica centralizado exatamente com o select */
+body .inptts {
+    align-items: center;
+    margin-top: var(--inptts-mt, 4vh);
+}
+
+body .inptts .opcoes {
+    margin-top: 0;
+}
+

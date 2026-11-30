@@ -1,0 +1,71 @@
+<!-- templates/vendedor/completar_cadastro.html — versão completa corrigida -->
+{% extends "base.html" %}
+
+{% block title %}Complete seu Cadastro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-person-badge"></i> Complete seu Cadastro</h2>
+    <p class="text-muted">
+        Antes de continuar, confirme ou atualize seus dados de vendedor.
+        Essas informações também serão atualizadas no Bling.
+    </p>
+</div>
+
+{% if erro == "sem_integracao_bling" %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i>
+    A integração com o Bling está inativa no momento. Peça para um administrador
+    reconectar antes de tentar novamente.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% elif erro == "falha_sincronizar_bling" %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i>
+    Não foi possível sincronizar seus dados com o Bling. Tente novamente em instantes.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% elif erro == "vendedor_nao_encontrado_bling" %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i>
+    O vendedor vinculado não foi encontrado no Bling. Peça a um administrador
+    para corrigir o vínculo na tela de edição do seu usuário.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="/vendedor/completar-cadastro">
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome *</label>
+                <input type="text" class="form-control" id="nome" name="nome"
+                       value="{{ vinculo.nome or '' }}" required maxlength="150">
+            </div>
+
+            <div class="mb-3">
+                <label for="contato" class="form-label">Contato (telefone ou e-mail) *</label>
+                <input type="text" class="form-control" id="contato" name="contato"
+                       value="{{ vinculo.contato or '' }}" required maxlength="100">
+            </div>
+
+            <div class="mb-4">
+                <label for="comissao" class="form-label">Percentual de Comissão (%) *</label>
+                <input type="number" class="form-control" id="comissao" name="comissao"
+                       value="{{ vinculo.comissao or '' }}" required step="0.01" min="0" max="100">
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> Confirmar e Continuar
+            </button>
+        </form>
+
+        <!-- Form SEPARADO, fora do form principal — evita nesting inválido de <form> -->
+        <form method="POST" action="/vendedor/pular-temporario" class="mt-2">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-skip-forward"></i> Pular (apenas para testes)
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

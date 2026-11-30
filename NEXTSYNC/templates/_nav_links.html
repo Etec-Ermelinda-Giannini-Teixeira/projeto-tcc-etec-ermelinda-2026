@@ -1,0 +1,57 @@
+{% set p = request.url.path %}
+{% set g_inicio = p.startswith('/hub') or p.startswith('/dashboard') %}
+{% set g_operar = p.startswith('/securitizacao') or p.startswith('/prorrogacoes') or p.startswith('/nfs') or p.startswith('/pedidos') or p.startswith('/entregas') %}
+{% set g_vendas = p.startswith('/pedido/') or p.startswith('/area-vendedor') or p.startswith('/produtos') %}
+{% set g_config = p.startswith('/configuracoes') %}
+
+<div class="dropdown">
+  <button class="dropdown-toggle {{ 'ativo' if g_inicio }}" type="button" data-front-dropdown aria-haspopup="true" aria-expanded="false">
+    <i class="bi bi-grid-1x2 me-1"></i>Início
+  </button>
+  <div class="dropdown-menu">
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/hub') }}" href="/hub/"><i class="bi bi-grid-1x2 me-2"></i>Hub</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/dashboard') }}" href="/dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+  </div>
+</div>
+
+<div class="dropdown">
+  <button class="dropdown-toggle {{ 'ativo' if g_operar }}" type="button" data-front-dropdown aria-haspopup="true" aria-expanded="false">
+    <i class="bi bi-cash-coin me-1"></i>Operar
+  </button>
+  <div class="dropdown-menu">
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/securitizacao') and not p.startswith('/securitizacao/securitizadoras') }}" href="/securitizacao/"><i class="bi bi-cash-coin me-2"></i>Operações</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/prorrogacoes') }}" href="/prorrogacoes/"><i class="bi bi-calendar2-plus me-2"></i>Prorrogações</a>
+{% set g_operar = p.startswith('/securitizacao') or p.startswith('/prorrogacoes') or p.startswith('/nfs') or p.startswith('/pedidos') or p.startswith('/entregas') %}
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/pedidos') }}" href="/pedidos/"><i class="bi bi-file-earmark-plus me-2"></i>Emitir NFs</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/entregas') }}" href="/entregas/"><i class="bi bi-box-seam me-2"></i>Entregas</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/nfs') }}" href="/nfs/historico"><i class="bi bi-clock-history me-2"></i>Histórico de NFs</a>
+  </div>
+</div>
+
+<div class="dropdown">
+  <button class="dropdown-toggle {{ 'ativo' if g_vendas }}" type="button" data-front-dropdown aria-haspopup="true" aria-expanded="false">
+    <i class="bi bi-bag me-1"></i>Vendas
+  </button>
+  <div class="dropdown-menu">
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/pedido/') }}" href="/pedido/novo"><i class="bi bi-cart-plus me-2"></i>Novo pedido</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/area-vendedor') }}" href="/area-vendedor/"><i class="bi bi-person-badge me-2"></i>Área do Vendedor</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/produtos') and not p.startswith('/produtos/remanejar') }}" href="/produtos/"><i class="bi bi-tags me-2"></i>Preços</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/produtos/remanejar') }}" href="/produtos/remanejar"><i class="bi bi-arrow-left-right me-2"></i>Remanejar categoria</a>
+  </div>
+</div>
+
+<a href="/expedicao/" class="{{ 'ativo' if p.startswith('/expedicao') else '' }}">
+  <i class="bi bi-truck me-1"></i>Expedição
+</a>
+
+<div class="dropdown">
+  <button class="dropdown-toggle {{ 'ativo' if g_config }}" type="button" data-front-dropdown aria-haspopup="true" aria-expanded="false">
+    <i class="bi bi-gear me-1"></i>Configurações
+  </button>
+  <div class="dropdown-menu">
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/configuracoes/smtp') or p == '/configuracoes' }}" href="/configuracoes/smtp"><i class="bi bi-envelope me-2"></i>SMTP</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/configuracoes/fiscais') }}" href="/configuracoes/fiscais"><i class="bi bi-file-earmark-text me-2"></i>Dados Fiscais</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/configuracoes/usuarios') }}" href="/configuracoes/usuarios"><i class="bi bi-people me-2"></i>Usuários</a>
+    <a class="dropdown-item {{ 'ativo' if p.startswith('/configuracoes/setores') }}" href="/configuracoes/setores"><i class="bi bi-diagram-3 me-2"></i>Setores</a>
+  </div>
+</div>

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Histórico de NFs — Bling Automação{% endblock %}
+
+{% block content %}
+
+<!-- ── Cabeçalho ──────────────────────────────────────────────── -->
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mt-3">
+  <div>
+    <div class="titulopag"><i class="bi bi-clock-history"></i><p class="mb-0">Histórico de Emissões</p></div>
+    <div class="Subtpag">
+      Todas as operações de NF registradas — dados vindos do banco local,
+      sem consultar a Bling API.
+    </div>
+  </div>
+  <a href="/pedidos/" class="btn-acao">
+    <span>Nova Emissão</span>
+    <span class="seta">→</span>
+  </a>
+</div>
+
+{% include "_filtros.html" %}
+
+{% if operacoes %}
+
+<!-- Contadores rápidos acima da tabela -->
+<div class="inf_geral mt-3">
+  <div class="stat-card stat-success">
+    <span class="numero">{{ n_ok }}</span>
+    <span class="texto">Emitidas</span>
+  </div>
+
+  <div class="stat-card stat-danger">
+    <span class="numero">{{ n_erro }}</span>
+    <span class="texto">Com Erro</span>
+  </div>
+
+  <div class="stat-card" style="flex: 2 1 480px; justify-content: center;">
+    <span class="texto" style="font-size:.85rem; display: flex; align-items: center; gap: .5rem;">
+      <i class="bi bi-info-circle" style="color: var(--accent);"></i>
+      <strong style="color:var(--text-main);">{{ pag.total }}</strong> operação(ões) encontradas, mais recentes primeiro.
+      Os arquivos DANFE e XML estão no e-mail enviado na época da emissão
+      ou disponíveis diretamente no Bling.
+    </span>
+  </div>
+</div>
+
+<!-- ── Tabela de histórico ────────────────────────────────────── -->
+<div class="tabela-produtos mt-4">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Data/Hora</th>
+          <th>Operação</th>
+          <th>Pedido Bling</th>
+          <th>NF Emitida</th>
+          <th>Status</th>
+          <th>E-mail Enviado</th>
+          <th>Detalhe do Erro</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for op in operacoes %}
+        <tr>
+
+          <!-- Data formatada — strftime funciona em objetos datetime do SQLAlchemy -->
+          <td style="white-space:nowrap; font-size:.8rem; color: var(--text-muted);">
+            {% if op.created_at %}
+              {{ op.created_at.strftime('%d/%m/%Y') }}<br>
+              <span style="font-size:.73rem;">{{ op.created_at.strftime('%H:%M:%S') }}</span>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+
+          <td class="mono">
+            {% if op.operacao_id %}<a href="/securitizacao/{{ op.operacao_id }}">#{{ op.operacao_id }}</a>{% else %}<span class="text-muted-app">—</span>{% endif %}
+          </td>
+
+          <td class="mono">#{{ op.pedido_id_bling }}</td>
+
+          <td class="mono">
+            {% if op.nf_id_bling %}
+              <strong>{{ op.numero_nf or op.nf_id_bling }}</strong>
+            {% else %}
+              <span class="text-muted-app">—</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if op.status_operacao == 'sucesso' %}
+              <span class="badge-ok">Emitida</span>
+            {% else %}
+              <span class="badge-erro">Erro</span>
+            {% endif %}
+          </td>
+
+          <td style="font-size:.8rem; word-break:break-all;">
+            {% if op.email_enviado %}
+              <i class="bi bi-envelope me-1 text-muted-app"></i>{{ op.email_enviado }}
+            {% else %}
+              <span class="text-muted-app">—</span>
+            {% endif %}
+          </td>
+
+          <td style="font-size:.78rem; color:#f2a3a3; max-width:280px;">
+            {% if op.erro_descricao %}
+              <i class="bi bi-exclamation-circle me-1"></i>{{ op.erro_descricao }}
+            {% else %}
+              <span class="text-muted-app">—</span>
+            {% endif %}
+          </td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "_paginacao.html" %}
+
+{% else %}
+
+<!-- Estado vazio -->
+<div class="historico-card-vazio">
+  <div class="text-center">
+    <div class="icone-relogio"><i class="bi bi-clock-history"></i></div>
+    <p class="fw-semibold mb-1" style="color:#dbe4f0;">Nenhuma emissão registrada ainda</p>
+    <p style="font-size:.85rem; color: var(--text-muted); margin-bottom: 1.3rem;">
+      As operações aparecem aqui após a primeira emissão de NFs.
+    </p>
+    <a href="/pedidos/" class="btn-acao" style="display: inline-flex;">
+      <span>Ir para Emissão</span>
+      <span class="seta">→</span>
+    </a>
+  </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+

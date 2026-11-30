@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Assistente{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-stars me-2"></i>Assistente</h1>
+<p class="subtitle">Somente leitura. Ex.: "Quantas notas emitimos esta semana?", "Quais entregas estão atrasadas?", "Qual vendedor tem mais pedidos?"</p></div>
+
+<div id="chat" class="card-dark mt-3" style="min-height:200px; display:flex; flex-direction:column; gap:.8rem;"></div>
+
+<div class="card-dark mt-3 d-flex gap-2">
+  <input id="pergunta" class="input-dark" maxlength="1000" placeholder="Pergunte algo…" autocomplete="off">
+  <button id="enviar" class="btn-acao"><span>Enviar</span><span class="seta">→</span></button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const chat = document.getElementById("chat"), inp = document.getElementById("pergunta"),
+        btn = document.getElementById("enviar");
+  function add(txt, eu) {
+    const d = document.createElement("div");
+    d.style.cssText = "padding:.7rem 1rem;border-radius:10px;white-space:pre-wrap;max-width:85%;" +
+      (eu ? "align-self:flex-end;background:rgba(18,225,147,.12);" : "background:var(--surface-alt);");
+    d.textContent = txt; chat.appendChild(d); return d;
+  }
+  async function enviar() {
+    const p = inp.value.trim(); if (!p) return;
+    add(p, true); inp.value = ""; btn.disabled = true;
+    const espera = add("Consultando…", false);
+    try {
+      const r = await fetch("/assistente/perguntar", {method: "POST",
+        headers: {"Content-Type": "application/json"}, body: JSON.stringify({pergunta: p})});
+      const d = await r.json();
+      espera.textContent = r.ok ? d.resposta : (d.erro || "Erro.");
+    } catch (e) { espera.textContent = "Falha de conexão."; }
+    btn.disabled = false; inp.focus();
+  }
+  btn.addEventListener("click", enviar);
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") enviar(); });
+})();
+</script>
+{% endblock %}

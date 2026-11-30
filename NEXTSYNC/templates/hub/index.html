@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}Hub — Bling Automação{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mt-3">
+  <div>
+    <div class="titulopag"><i class="bi bi-grid-1x2"></i><p class="mb-0">Hub</p></div>
+    <div class="Subtpag">Seus atalhos e indicadores. Atualiza sozinho — pode deixar aberto na tela.</div>
+  </div>
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+    <span id="hub-atualizado" class="text-muted-app" style="font-size:.75rem;"></span>
+    <button type="button" id="btn-editar" class="btn-outline-dark"><i class="bi bi-sliders"></i>Editar</button>
+    <button type="button" id="btn-salvar" class="btn-acao d-none" style="padding:.6rem 1.1rem;"><span>Salvar</span></button>
+    <button type="button" id="btn-cancelar" class="btn-outline-dark d-none">Cancelar</button>
+  </div>
+</div>
+
+<div id="hub-barra-edicao" class="validacao-msg d-none">
+  <i class="bi bi-info-circle"></i>
+  <span>Use as setas para reordenar e o olho para mostrar/ocultar.</span>
+  <label class="ms-auto d-flex align-items-center gap-2" style="cursor:pointer; white-space:nowrap;">
+    <input type="checkbox" id="chk-navbar" checked> Mostrar navbar
+  </label>
+</div>
+
+<div id="hub-erro" class="alerta alerta-danger d-none"></div>
+
+<div id="hub-grid" class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mt-1"></div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  "use strict";
+
+  const INTERVALO_MS = 30000;
+  const $ = (id) => document.getElementById(id);
+
+  const grid = $("hub-grid");
+  const erroEl = $("hub-erro");
+  const barraEdicao = $("hub-barra-edicao");
+  const btnEditar = $("btn-editar");
+  const btnSalvar = $("btn-salvar");
+  const btnCancelar = $("btn-cancelar");
+  const chkNavbar = $("chk-navbar");
+  const atualizadoEl = $("hub-atualizado");
+
+  let layout = null;          // {navbar_visivel, widgets:[...]} — estado exibido
+  let layoutSalvo = null;     // cópia para o botão Cancelar
+  let dados = {};             // id -> resposta de /hub/widgets/{id}
+  let editando = false;
+
+  function escapeHtml(t) {
+    const d = document.createElement("div");
+    d.textContent = t ?? "";
+    return d.innerHTML;
+  }
+
+  function mostrarErro(msg) { erroEl.textContent = msg; erroEl.classList.remove("d-none"); }
+  function ocultarErro() { erroEl.classList.add("d-none"); }
+
+  function aplicarNavbar(visivel) {
+    document.documentElement.classList.toggle("sem-navbar", !visivel);
+    document.documentElement.classList.remove("navbar-temporaria");
+  }
+
+  function gravarCookieNavbar(visivel) {
+    document.cookie = "navbar_visivel=" + (visivel ? "1" : "0") +
+      ";path=/;max-age=31536000;samesite=lax";
+  }
+
+  // ── Carregamento ──────────────────────────────────────────────────────
+  async function carregarLayout() {
+    const resp = await fetch("/hub/layout");
+    if (!resp.ok) throw new Error("Falha ao carregar o layout.");
+    layout = await resp.json();
+    layoutSalvo = JSON.parse(JSON.stringify(layout));
+    chkNavbar.checked = layout.navbar_visivel;
+    aplicarNavbar(layout.navbar_visivel);
+    gravarCookieNavbar(layout.navbar_visivel);
+  }
+
+  async function carregarDadosWidgets() {
+    const visiveis = layout.widgets.filter((w) => w.visivel);
+    const respostas = await Promise.all(
+      visiveis.map((w) =>
+        fetch(`/hub/widgets/${encodeURIComponent(w.id)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
+      )
+    );
+    visiveis.forEach((w, i) => { if (respostas[i]) dados[w.id] = respostas[i]; });
+    atualizadoEl.textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────
+    function render() {
+    grid.innerHTML = "";
+
+    const BADGES = {
+      ok: '<span class="badge text-bg-success">OK</span>',
+      alerta: '<span class="badge text-bg-warning">Atenção</span>',
+    };
+
+    layout.widgets.forEach((w, idx) => {
+      if (!w.visivel && !editando) return;
+
+      const d = dados[w.id] || {};
+      const status = d.status || "neutro";
+      const itens = (d.itens || [])
+        .map((i) => `<li class="text-truncate">${escapeHtml(i)}</li>`)
+        .join("");
+
+      const rodape = editando
+        ? `<div class="btn-group btn-group-sm w-100" role="group">
+             <button type="button" class="btn btn-outline-secondary" data-acao="subir" title="Mover para cima" ${idx === 0 ? "disabled" : ""}><i class="bi bi-arrow-up"></i></button>
+             <button type="button" class="btn btn-outline-secondary" data-acao="descer" title="Mover para baixo" ${idx === layout.widgets.length - 1 ? "disabled" : ""}><i class="bi bi-arrow-down"></i></button>
+             <button type="button" class="btn btn-outline-secondary" data-acao="olho" title="Mostrar/ocultar"><i class="bi ${w.visivel ? "bi-eye" : "bi-eye-slash"}"></i></button>
+           </div>`
+        : `<a href="${escapeHtml(w.href)}" class="btn btn-sm btn-outline-success w-100 stretched-link">
+             Abrir <i class="bi bi-arrow-right ms-1"></i>
+           </a>`;
+
+      const col = document.createElement("div");
+      col.className = "col";
+      col.innerHTML = `
+        <div class="card hub-card hub-${status} h-100 ${w.visivel ? "" : "hub-oculto"}">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="hub-icone"><i class="bi ${escapeHtml(w.icone)}"></i></div>
+              <div class="flex-grow-1" style="min-width:0;">
+                <div class="fw-semibold text-truncate">${escapeHtml(w.titulo)}</div>
+                ${BADGES[status] || ""}
+              </div>
+            </div>
+            <div class="hub-card-numero">${d.principal != null ? escapeHtml(d.principal) : '<i class="bi bi-lightning-charge"></i>'}</div>
+            <div class="hub-card-legenda">${escapeHtml(d.legenda || "Atalho rápido")}</div>
+            ${itens ? `<ul class="hub-card-itens list-unstyled mt-2 mb-0">${itens}</ul>` : ""}
+          </div>
+          <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3 mt-auto">${rodape}</div>
+        </div>
+      `;
+
+      if (editando) {
+        col.querySelector(".btn-group").addEventListener("click", (e) => {
+          const btn = e.target.closest("button");
+          if (!btn || btn.disabled) return;
+          mover(idx, btn.dataset.acao);
+        });
+      }
+
+      grid.appendChild(col);
+    });
+  }
+
+  function mover(idx, acao) {
+    const lista = layout.widgets;
+    if (acao === "olho") {
+      lista[idx].visivel = !lista[idx].visivel;
+    } else {
+      const alvo = acao === "subir" ? idx - 1 : idx + 1;
+      if (alvo < 0 || alvo >= lista.length) return;
+      [lista[idx], lista[alvo]] = [lista[alvo], lista[idx]];
+    }
+    render();
+  }
+
+  // ── Modo edição ───────────────────────────────────────────────────────
+  async function entrarEdicao() {
+    editando = true;
+    btnEditar.classList.add("d-none");
+    btnSalvar.classList.remove("d-none");
+    btnCancelar.classList.remove("d-none");
+    barraEdicao.classList.remove("d-none");
+    await carregarDadosWidgets(); // widgets ocultos também mostram dado ao reexibir
+    render();
+  }
+
+  function sairEdicao() {
+    editando = false;
+    btnEditar.classList.remove("d-none");
+    btnSalvar.classList.add("d-none");
+    btnCancelar.classList.add("d-none");
+    barraEdicao.classList.add("d-none");
+    render();
+  }
+
+  btnEditar.addEventListener("click", entrarEdicao);
+
+  btnCancelar.addEventListener("click", () => {
+    layout = JSON.parse(JSON.stringify(layoutSalvo));
+    chkNavbar.checked = layout.navbar_visivel;
+    aplicarNavbar(layout.navbar_visivel);
+    sairEdicao();
+  });
+
+  chkNavbar.addEventListener("change", () => {
+    layout.navbar_visivel = chkNavbar.checked;
+    aplicarNavbar(layout.navbar_visivel);
+  });
+
+  btnSalvar.addEventListener("click", async () => {
+    ocultarErro();
+    btnSalvar.disabled = true;
+    try {
+      const resp = await fetch("/hub/layout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          navbar_visivel: layout.navbar_visivel,
+          widgets: layout.widgets.map((w) => ({ id: w.id, visivel: w.visivel })),
+        }),
+      });
+      if (!resp.ok) throw new Error();
+      layout = await resp.json();
+      layoutSalvo = JSON.parse(JSON.stringify(layout));
+      gravarCookieNavbar(layout.navbar_visivel);
+      await carregarDadosWidgets();
+      sairEdicao();
+    } catch (e) {
+      mostrarErro("Não foi possível salvar o layout. Tente novamente.");
+    } finally {
+      btnSalvar.disabled = false;
+    }
+  });
+
+  // ── Atualização automática (pausa em edição e com a aba escondida) ────
+  setInterval(async () => {
+    if (editando || document.hidden || !layout) return;
+    await carregarDadosWidgets();
+    render();
+  }, INTERVALO_MS);
+
+  // ── Início ────────────────────────────────────────────────────────────
+  (async function init() {
+    try {
+      await carregarLayout();
+      await carregarDadosWidgets();
+      render();
+    } catch (e) {
+      mostrarErro("Não foi possível carregar o hub. Recarregue a página.");
+    }
+  })();
+})();
+</script>
+{% endblock %}

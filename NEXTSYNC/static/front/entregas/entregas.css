@@ -1,0 +1,1116 @@
+/* =========================
+   RESET
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #020617;
+    height: auto;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+:root {
+    --sec-fonte: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+
+/* =========================
+   CONTEÚDO / TÍTULOS
+========================= */
+
+.conteudo {
+    display: flex;
+    flex-direction: column;
+    margin-left: 10%;
+    padding: 28px 0 6vh;
+}
+
+/* linha do título (com ou sem botões à direita) */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 80vw;
+}
+
+.page-header .acoes-topo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 0;
+}
+
+.titulopag {
+    margin-top: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    color: #ffffff;
+    font-size: 2vw;
+    font-weight: bold;
+}
+
+.titulopag i {
+    color: #12E193;
+    font-size: 22px;
+}
+
+.Subtpag {
+    color: #94A3B8;
+}
+
+
+/* =========================
+   BOTÕES
+   (tamanho/fonte vêm do ../padrao.css)
+========================= */
+
+.btn-acao,
+.btn-verde,
+.btn-outline-dark {
+    text-decoration: none;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: .2s ease;
+    white-space: nowrap;
+}
+
+.btn-acao,
+.btn-verde {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 16px;
+    background: #00c878;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-acao:hover,
+.btn-verde:hover {
+    background: #00b970;
+}
+
+:root[data-theme="dark"] .btn-verde {
+    background: #12DA8E;
+    color: #151928;
+}
+
+:root[data-theme="dark"] .btn-verde:hover {
+    background: #0FD084;
+}
+
+.seta {
+    transition: transform .2s ease;
+}
+
+.btn-acao:hover .seta {
+    transform: translateX(6px);
+}
+
+.btn-acao.desabilitado,
+.btn-acao[disabled] {
+    opacity: .45;
+    pointer-events: none;
+}
+
+/* botão de contorno (Voltar, Securitizadoras, Cancelar) */
+.btn-outline-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 16px;
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.btn-outline-dark:hover {
+    border-color: #ffffff;
+}
+
+/* botão só com ícone (ver / excluir) */
+.btn-icone-cfg {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: #94A3B8;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.btn-icone-cfg:hover {
+    color: #12E193;
+    border-color: #12E193;
+}
+
+.btn-icone-cfg.excluir:hover {
+    color: #F87171;
+    border-color: #F87171;
+}
+
+
+/* =========================
+   AVISOS
+========================= */
+
+.alerta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 80vw;
+    margin-top: 2vh;
+    padding: 14px 20px;
+    border-radius: 15px;
+    border: 2px solid transparent;
+    font-family: var(--sec-fonte);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.alerta i {
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.alerta a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.alerta-warning {
+    background-color: #262614;
+    border-color: #655F20;
+    color: #DCC91A;
+}
+
+.alerta-success {
+    background-color: rgba(18, 225, 147, 0.08);
+    border-color: rgba(18, 225, 147, 0.35);
+    color: #12E193;
+}
+
+.alerta-danger {
+    background-color: rgba(248, 113, 113, 0.08);
+    border-color: rgba(248, 113, 113, 0.35);
+    color: #F87171;
+}
+
+
+/* =========================
+   CARDS DE RESUMO
+========================= */
+
+/* resumo da lista de operações (3 cards) */
+.resumo,
+.inf_geral {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 80vw;
+    margin-top: 3vh;
+}
+
+.hub-card,
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+    background-color: #0A0D1E;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 15px;
+}
+
+.hub-label,
+.stat-card .texto {
+    color: #94A3B8;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.hub-label i {
+    margin-right: 6px;
+}
+
+.hub-card-numero,
+.stat-card .numero {
+    color: #ffffff;
+    font-family: var(--sec-fonte);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+}
+
+.hub-ok .hub-card-numero,
+.stat-success .numero {
+    color: #12E193;
+}
+
+.hub-alerta {
+    border-color: #655F20;
+}
+
+.hub-alerta .hub-card-numero {
+    color: #DCC91A;
+}
+
+.stat-danger .numero {
+    color: #F87171;
+}
+
+
+/* =========================
+   TABELA
+========================= */
+
+.tabela-produtos {
+    width: 80vw;
+    background-color: #0A0D1E;
+    margin-top: 3vh;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.tabela-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+}
+
+.tabela-topo h2 {
+    color: white;
+    font-size: 16px;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.tabela-produtos table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabela-produtos th {
+    background-color: #111526;
+    color: #7F889B;
+    font-size: 10px;
+    text-align: left;
+    padding: 15px 20px;
+    white-space: nowrap;
+}
+
+.tabela-produtos td {
+    color: white;
+    font-size: 12px;
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.tabela-produtos tbody tr:hover {
+    background-color: rgba(18, 225, 147, 0.04);
+}
+
+.tabela-produtos .text-end {
+    text-align: right;
+}
+
+.tabela-produtos .mono {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.tabela-produtos td a {
+    text-decoration: none;
+}
+
+.tabela-produtos td form {
+    display: inline;
+}
+
+.tabela-produtos .avisos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tabela-produtos .erro-descricao {
+    margin-top: 4px;
+    color: #F87171;
+    font-size: 11px;
+}
+
+.text-muted-app {
+    color: #8B95A5;
+}
+
+/* checkbox de seleção (igual ao Emitir NFs) */
+.opcoes {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: #020617;
+    border: 2px solid #12E193;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.opcoes:checked {
+    background: #12E193;
+}
+
+.opcoes:checked::after {
+    content: "✓";
+    color: #020617;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+
+/* =========================
+   STATUS (badges)
+========================= */
+
+.badge-ok,
+.badge-warning,
+.badge-erro,
+.badge-neutro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-ok {
+    color: #12E193;
+    background-color: rgba(18, 225, 147, 0.12);
+    border: 1px solid rgba(18, 225, 147, 0.25);
+}
+
+.badge-warning {
+    color: #f8f401;
+    background-color: rgba(219, 180, 5, 0.12);
+    border: 1px solid rgba(219, 180, 5, 0.25);
+}
+
+.badge-erro {
+    color: #F87171;
+    background-color: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.25);
+}
+
+.badge-neutro {
+    color: #94A3B8;
+    background-color: rgba(148, 163, 184, 0.12);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+
+/* =========================
+   CAMPOS (organização original)
+========================= */
+
+/* nova operação: faixa de campos + botão */
+.card-dark,
+.card-config {
+    width: 80vw;
+    margin-top: 3vh;
+    padding: 20px;
+    background-color: #0A0D1E;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 15px;
+}
+
+.card-dark {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.campo-grupo,
+.campo-cfg {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* cadastro de securitizadora: grade de 2 colunas */
+.card-config .card-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    color: #12E193;
+    font-weight: 700;
+}
+
+.formulario-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.formulario-grid .span-2 {
+    grid-column: span 2;
+}
+
+.acoes-cfg {
+    display: flex;
+    gap: 10px;
+}
+
+.campo-grupo label,
+.campo-cfg label {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+:is(.input-dark, .campo-cfg input, .campo-cfg select) {
+    width: 100%;
+    height: 40px;
+    padding: 0 16px;
+    background-color: transparent;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 10px;
+    font-family: var(--sec-fonte);
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    transition: .2s;
+}
+
+:is(.input-dark, .campo-cfg input, .campo-cfg select):focus {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0, 208, 132, 0.15);
+}
+
+:is(.input-dark, .campo-cfg input)::placeholder {
+    color: #64748B;
+    font-weight: 400;
+    opacity: 1;
+}
+
+select.input-dark {
+    appearance: none;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2300d084' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+}
+
+select.input-dark option {
+    background-color: #0A0D1E;
+    color: #F8FAFC;
+}
+
+.input-dark[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(.8);
+    cursor: pointer;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+
+/* =========================
+   AÇÕES SOB A TABELA / CARDS
+========================= */
+
+.acoes-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 80vw;
+    margin-top: 3vh;
+}
+
+
+/* =========================
+   FILTROS (busca + situação + botões)
+========================= */
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    width: 80vw;
+    margin-top: 3vh;
+}
+
+.filtros input.input-dark {
+    width: 280px;
+}
+
+.filtros select.input-dark {
+    width: 200px;
+}
+
+.filtros .btn-outline-dark[hidden] {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .filtros {
+        width: 90vw;
+    }
+
+    .filtros input.input-dark,
+    .filtros select.input-dark {
+        width: 100%;
+    }
+}
+
+
+/* =========================
+   MODAL "TEM CERTEZA?" (CSS puro, via :target)
+========================= */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    place-items: center;
+    padding: 16px;
+}
+
+.modal:target {
+    display: grid;
+}
+
+.modal-fundo {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.75);
+}
+
+.modal-caixa {
+    position: relative;
+    width: min(480px, 100%);
+    padding: 24px;
+    background-color: #0A0D1E;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 15px;
+    color: #ffffff;
+}
+
+.modal-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.modal-topo h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--sec-fonte);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.modal-topo h3 i {
+    color: #DCC91A;
+}
+
+.modal-fechar {
+    color: #94A3B8;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.modal-fechar:hover {
+    color: #ffffff;
+}
+
+.modal-caixa p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.modal-caixa ul {
+    list-style: none;
+    margin-bottom: 14px;
+}
+
+.modal-caixa li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 13px;
+}
+
+.modal-caixa .nota {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.modal-caixa .nota i {
+    margin-right: 4px;
+}
+
+.modal-rodape {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+
+/* =========================
+   RESPONSIVO
+========================= */
+
+@media (max-width: 900px) {
+    .conteudo {
+        margin-left: 5%;
+    }
+
+    .page-header,
+    .alerta,
+    .resumo,
+    .inf_geral,
+    .tabela-produtos,
+    .card-dark,
+    .card-config,
+    .acoes-pagina {
+        width: 90vw;
+    }
+
+    .resumo,
+    .inf_geral,
+    .formulario-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .formulario-grid .span-2 {
+        grid-column: auto;
+    }
+}
+
+
+/* =====================================================
+   TEMA WHITE
+   Paleta: verde #0F8A53 / branco #FFFFFF / cinza claro #F1F3F5
+   (o tema dark é o visual original, acima)
+===================================================== */
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="light"] body {
+    background: #FFFFFF;
+    color: #0F172A;
+}
+
+:root[data-theme="light"] .titulopag {
+    color: #0F172A;
+}
+
+:root[data-theme="light"] .titulopag i {
+    color: #0F8A53;
+}
+
+:root[data-theme="light"] .Subtpag {
+    color: #5B6575;
+}
+
+/* botões */
+:root[data-theme="light"] :is(.btn-acao, .btn-verde) {
+    background: #0F8A53;
+    color: #FFFFFF;
+}
+
+:root[data-theme="light"] :is(.btn-acao, .btn-verde):hover {
+    background: #0C7344;
+}
+
+:root[data-theme="light"] .btn-outline-dark {
+    border-color: #CBD3DB;
+    color: #0F172A;
+}
+
+:root[data-theme="light"] .btn-outline-dark:hover {
+    border-color: #0F8A53;
+    color: #0F8A53;
+}
+
+:root[data-theme="light"] .btn-icone-cfg {
+    border-color: #CBD3DB;
+    color: #5B6575;
+}
+
+:root[data-theme="light"] .btn-icone-cfg:hover {
+    color: #0F8A53;
+    border-color: #0F8A53;
+}
+
+:root[data-theme="light"] .btn-icone-cfg.excluir:hover {
+    color: #B42318;
+    border-color: #B42318;
+}
+
+/* avisos */
+:root[data-theme="light"] .alerta-warning {
+    background-color: #FFF8DB;
+    border-color: #E6D27A;
+    color: #8A6D00;
+}
+
+:root[data-theme="light"] .alerta-success {
+    background-color: #E6F3EC;
+    border-color: rgba(15, 138, 83, .35);
+    color: #0B6E42;
+}
+
+:root[data-theme="light"] .alerta-danger {
+    background-color: #FDECEA;
+    border-color: rgba(180, 35, 24, .35);
+    color: #B42318;
+}
+
+/* cards de resumo */
+:root[data-theme="light"] :is(.hub-card, .stat-card) {
+    background-color: #F1F3F5;
+    border-color: #E2E6EA;
+}
+
+:root[data-theme="light"] :is(.hub-label, .stat-card .texto) {
+    color: #5B6575;
+}
+
+:root[data-theme="light"] :is(.hub-card-numero, .stat-card .numero) {
+    color: #0F172A;
+}
+
+:root[data-theme="light"] :is(.hub-ok .hub-card-numero, .stat-success .numero) {
+    color: #0F8A53;
+}
+
+:root[data-theme="light"] .hub-card.hub-alerta {
+    border-color: #E6D27A;
+}
+
+:root[data-theme="light"] .hub-alerta .hub-card-numero {
+    color: #8A6D00;
+}
+
+:root[data-theme="light"] .stat-danger .numero {
+    color: #B42318;
+}
+
+/* tabela */
+:root[data-theme="light"] .tabela-produtos {
+    background-color: #F1F3F5;
+    border-color: #E2E6EA;
+}
+
+:root[data-theme="light"] .tabela-topo h2 {
+    color: #0F172A;
+}
+
+:root[data-theme="light"] .tabela-produtos th {
+    background-color: #E6EAEE;
+    color: #5B6575;
+}
+
+:root[data-theme="light"] .tabela-produtos td {
+    color: #1E293B;
+    border-bottom-color: #E2E6EA;
+}
+
+:root[data-theme="light"] .tabela-produtos tbody tr:hover {
+    background-color: rgba(15, 138, 83, .05);
+}
+
+:root[data-theme="light"] .tabela-produtos .erro-descricao {
+    color: #B42318;
+}
+
+:root[data-theme="light"] .text-muted-app {
+    color: #5B6575;
+}
+
+:root[data-theme="light"] .opcoes {
+    background: #FFFFFF;
+    border-color: #0F8A53;
+}
+
+:root[data-theme="light"] .opcoes:checked {
+    background: #0F8A53;
+}
+
+:root[data-theme="light"] .opcoes:checked::after {
+    color: #FFFFFF;
+}
+
+/* badges */
+:root[data-theme="light"] .badge-ok {
+    color: #0F8A53;
+    background-color: rgba(15, 138, 83, .10);
+    border-color: rgba(15, 138, 83, .30);
+}
+
+:root[data-theme="light"] .badge-warning {
+    color: #8A6D00;
+    background-color: rgba(219, 180, 5, .15);
+    border-color: rgba(180, 140, 0, .35);
+}
+
+:root[data-theme="light"] .badge-erro {
+    color: #B42318;
+    background-color: rgba(180, 35, 24, .08);
+    border-color: rgba(180, 35, 24, .30);
+}
+
+:root[data-theme="light"] .badge-neutro {
+    color: #5B6575;
+    background-color: rgba(91, 101, 117, .10);
+    border-color: rgba(91, 101, 117, .30);
+}
+
+/* campos */
+:root[data-theme="light"] :is(.card-dark, .card-config) {
+    background-color: #F1F3F5;
+    border-color: #E2E6EA;
+}
+
+:root[data-theme="light"] .card-config .card-titulo {
+    color: #0F8A53;
+}
+
+:root[data-theme="light"] :is(.campo-grupo, .campo-cfg) label {
+    color: #0F172A;
+}
+
+:root[data-theme="light"] :is(.input-dark, .campo-cfg input, .campo-cfg select) {
+    background-color: #FFFFFF;
+    border-color: #CBD3DB;
+    color: #0F172A;
+}
+
+:root[data-theme="light"] :is(.input-dark, .campo-cfg input, .campo-cfg select):focus {
+    border-color: #0F8A53;
+    box-shadow: 0 0 0 3px rgba(15, 138, 83, .15);
+}
+
+:root[data-theme="light"] :is(.input-dark, .campo-cfg input)::placeholder {
+    color: #8A94A3;
+}
+
+:root[data-theme="light"] select.input-dark option {
+    background-color: #FFFFFF;
+    color: #0F172A;
+}
+
+:root[data-theme="light"] .input-dark[type="date"]::-webkit-calendar-picker-indicator {
+    filter: none;
+}
+
+/* modal */
+:root[data-theme="light"] .modal-fundo {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+:root[data-theme="light"] .modal-caixa {
+    background-color: #FFFFFF;
+    border-color: #E2E6EA;
+    color: #0F172A;
+}
+
+:root[data-theme="light"] .modal-topo h3 i {
+    color: #8A6D00;
+}
+
+:root[data-theme="light"] .modal-fechar {
+    color: #5B6575;
+}
+
+:root[data-theme="light"] .modal-caixa li {
+    border-bottom-color: #E2E6EA;
+}
+
+:root[data-theme="light"] .modal-caixa .nota {
+    color: #5B6575;
+}
+
+
+/* =====================================================
+   PRORROGAÇÕES (complementos)
+===================================================== */
+
+/* lista de boletos dentro da célula */
+.boleto-linha {
+    font-size: 11px;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+/* formulário em coluna única (Prorrogar NF) */
+.formulario-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.acoes-form-cfg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* tabela dentro do card: mesmo visual, ocupando a largura do card */
+.tabela-container-cfg {
+    width: 100%;
+    margin-top: 0;
+}
+
+.campo-cfg textarea {
+    width: 100%;
+    padding: 12px 16px;
+    background-color: transparent;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 10px;
+    font-family: var(--sec-fonte);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+    transition: .2s;
+}
+
+.campo-cfg textarea:focus {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0, 208, 132, 0.15);
+}
+
+.campo-cfg .dica {
+    color: #94A3B8;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.campo-cfg input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(.8);
+    cursor: pointer;
+}
+
+/* tema white */
+:root[data-theme="light"] .campo-cfg textarea {
+    background-color: #FFFFFF;
+    border-color: #CBD3DB;
+    color: #0F172A;
+}
+
+:root[data-theme="light"] .campo-cfg textarea:focus {
+    border-color: #0F8A53;
+    box-shadow: 0 0 0 3px rgba(15, 138, 83, .15);
+}
+
+:root[data-theme="light"] .campo-cfg .dica {
+    color: #5B6575;
+}
+
+:root[data-theme="light"] .campo-cfg input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: none;
+}
+
+
+/* =====================================================
+   ENTREGAS (complementos)
+===================================================== */
+
+/* linha da NF (agrupa os boletos logo abaixo) */
+.tabela-produtos tr.linha-grupo td {
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme="light"] .tabela-produtos tr.linha-grupo td {
+    background-color: #E6EAEE;
+}
+
+/* cards de resumo clicáveis */
+a.stat-card {
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+a.stat-card:hover {
+    border-color: #12E193;
+}
+
+:root[data-theme="light"] a.stat-card:hover {
+    border-color: #0F8A53;
+}
+
+/* botão de registrar entrega */
+.btn-icone-cfg.sucesso:hover {
+    color: #12E193;
+    border-color: #12E193;
+}
+
+:root[data-theme="light"] .btn-icone-cfg.sucesso:hover {
+    color: #0F8A53;
+    border-color: #0F8A53;
+}
+
+/* campo de arquivo (canhoto) */
+.campo-cfg input[type="file"] {
+    height: auto;
+    padding: 9px 16px;
+    cursor: pointer;
+}

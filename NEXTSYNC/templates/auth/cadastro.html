@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Criar Conta — Next SYNC</title>
+
+  <link
+    href="/static/vendor/bootstrap/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <link
+    href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css"
+    rel="stylesheet"
+  >
+
+  <link href="/static/css/style.css" rel="stylesheet">
+  {% include "_front_styles.html" %}
+</head>
+
+<body class="nextsync auth-page" data-interface="nextsync-v2">
+{% include "_auth_header.html" %}
+
+  <div class="auth-wrapper">
+
+    <div class="auth-card">
+
+      <div class="auth-intro"><h1>Criar conta</h1><p>Cadastre a empresa e seu acesso à plataforma.</p></div>
+
+      <!-- Erro -->
+      {% if erro %}
+      <div
+        class="alert alert-danger d-flex align-items-center mb-3"
+        role="alert"
+      >
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+        <span>{{ erro }}</span>
+      </div>
+      {% endif %}
+
+      <!-- Formulário -->
+      <form
+        action="/auth/cadastro"
+        method="post"
+        id="formCadastro"
+        novalidate
+      >
+
+        <!-- Nome -->
+        <div class="mb-3">
+
+          <label
+            for="nome"
+            class="form-label fw-semibold"
+            style="font-size:.875rem;"
+          >
+            Nome
+          </label>
+
+          <div class="input-group">
+
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-person text-muted"></i>
+            </span>
+
+            <input
+              type="text"
+              id="nome"
+              name="nome"
+              class="form-control border-start-0 ps-0"
+              placeholder="Seu nome completo"
+              required
+              autocomplete="name"
+            >
+
+          </div>
+
+        </div>
+
+
+        <!-- Empresa -->
+        <div class="mb-3">
+
+          <label
+            for="nome_empresa"
+            class="form-label fw-semibold"
+            style="font-size:.875rem;"
+          >
+            Nome da Empresa
+          </label>
+
+          <div class="input-group">
+
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-building text-muted"></i>
+            </span>
+
+            <input
+              type="text"
+              id="nome_empresa"
+              name="nome_empresa"
+              class="form-control border-start-0 ps-0"
+              placeholder="Razão social ou nome fantasia"
+              required
+            >
+
+          </div>
+
+        </div>
+
+
+        <!-- CNPJ -->
+        <div class="mb-3">
+
+          <label
+            for="cnpj"
+            class="form-label fw-semibold"
+            style="font-size:.875rem;"
+          >
+            CNPJ
+          </label>
+
+          <div class="input-group">
+
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-file-earmark-text text-muted"></i>
+            </span>
+
+            <input
+              type="text"
+              id="cnpj"
+              name="cnpj"
+              class="form-control border-start-0 ps-0"
+              placeholder="00.000.000/0000-00"
+              required
+              maxlength="18"
+              inputmode="numeric"
+              autocomplete="off"
+            >
+
+          </div>
+
+          <div
+            id="erroCnpj"
+            class="form-text text-danger d-none"
+            style="font-size:.78rem;"
+          >
+            Informe um CNPJ válido com 14 dígitos.
+          </div>
+
+        </div>
+
+
+        <!-- E-mail -->
+        <div class="mb-3">
+
+          <label
+            for="email"
+            class="form-label fw-semibold"
+            style="font-size:.875rem;"
+          >
+            E-mail
+          </label>
+
+          <div class="input-group">
+
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-envelope text-muted"></i>
+            </span>
+
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control border-start-0 ps-0"
+              placeholder="seu@email.com"
+              required
+              autocomplete="email"
+            >
+
+          </div>
+
+        </div>
+
+
+        <!-- Senha -->
+        <div class="mb-3">
+
+          <label
+            for="senha"
+            class="form-label fw-semibold"
+            style="font-size:.875rem;"
+          >
+            Senha
+
+            <span class="text-muted fw-normal">
+              (mínimo 6 caracteres)
+            </span>
+
+          </label>
+
+          <div class="input-group">
+
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-lock text-muted"></i>
+            </span>
+
+            <input
+              type="password"
+              id="senha"
+              name="senha"
+              class="form-control border-start-0 ps-0"
+              placeholder="••••••••"
+              required
+              minlength="6"
+              autocomplete="new-password"
+            >
+
+          </div>
+
+        </div>
+
+
+        <!-- Confirmação -->
+        <div class="mb-4">
+
+          <label
+            for="senha_confirm"
+            class="form-label fw-semibold"
+            style="font-size:.875rem;"
+          >
+            Confirmar Senha
+          </label>
+
+          <div class="input-group">
+
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-lock-fill text-muted"></i>
+            </span>
+
+            <input
+              type="password"
+              id="senha_confirm"
+              name="senha_confirm"
+              class="form-control border-start-0 ps-0"
+              placeholder="••••••••"
+              required
+              minlength="6"
+              autocomplete="new-password"
+            >
+
+          </div>
+
+          <div
+            id="erroSenha"
+            class="form-text text-danger d-none"
+            style="font-size:.78rem;"
+          >
+            As senhas precisam ser iguais.
+          </div>
+
+          <div
+            class="form-text text-muted"
+            style="font-size:.78rem;"
+          >
+            <i class="bi bi-info-circle me-1"></i>
+            Use a mesma senha nos dois campos.
+          </div>
+
+        </div>
+
+
+        <!-- Botão -->
+        <button
+          type="submit"
+          class="btn btn-primary w-100 fw-semibold py-2"
+        >
+          <i class="bi bi-person-plus me-1"></i>
+          Continuar cadastro
+        </button>
+
+      </form>
+
+
+      <hr class="my-4">
+
+
+      <!-- Login -->
+      <p
+        class="text-center mb-0"
+        style="font-size:.875rem; color:#64748b;"
+      >
+        Já tem conta?
+
+        <a
+          href="/auth/login"
+          class="fw-semibold text-decoration-none"
+        >
+          Fazer login
+        </a>
+      </p>
+
+
+      <!-- Demonstração -->
+      <div class="demo-container mt-3">
+
+        <a
+          href="/auth/demo"
+          class="btn-demo"
+        >
+          <i class="bi bi-rocket-takeoff me-1"></i>
+          Entrar na demonstração
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script
+    src="/static/vendor/bootstrap/bootstrap.bundle.min.js"
+  ></script>
+
+
+  <script>
+    const form = document.getElementById("formCadastro");
+    const cnpjInput = document.getElementById("cnpj");
+    const senhaInput = document.getElementById("senha");
+    const senhaConfirmInput = document.getElementById("senha_confirm");
+
+    const erroCnpj = document.getElementById("erroCnpj");
+    const erroSenha = document.getElementById("erroSenha");
+
+
+    // Máscara de CNPJ
+    cnpjInput.addEventListener("input", function () {
+
+      let valor = this.value.replace(/\D/g, "");
+
+      valor = valor.substring(0, 14);
+
+      if (valor.length > 12) {
+        valor = valor.replace(
+          /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2}).*/,
+          "$1.$2.$3/$4-$5"
+        );
+      } else if (valor.length > 8) {
+        valor = valor.replace(
+          /^(\d{2})(\d{3})(\d{3})(\d{0,4}).*/,
+          "$1.$2.$3/$4"
+        );
+      } else if (valor.length > 5) {
+        valor = valor.replace(
+          /^(\d{2})(\d{3})(\d{0,3}).*/,
+          "$1.$2.$3"
+        );
+      } else if (valor.length > 2) {
+        valor = valor.replace(
+          /^(\d{2})(\d{0,3}).*/,
+          "$1.$2"
+        );
+      }
+
+      this.value = valor;
+    });
+
+
+    // Validação do formulário
+    form.addEventListener("submit", function (event) {
+
+      let valido = true;
+
+      const cnpj = cnpjInput.value.replace(/\D/g, "");
+
+      // CNPJ
+      if (cnpj.length !== 14) {
+
+        erroCnpj.classList.remove("d-none");
+        cnpjInput.classList.add("is-invalid");
+
+        valido = false;
+
+      } else {
+
+        erroCnpj.classList.add("d-none");
+        cnpjInput.classList.remove("is-invalid");
+      }
+
+
+      // Senha
+      if (
+        senhaInput.value.length < 6 ||
+        senhaInput.value !== senhaConfirmInput.value
+      ) {
+
+        erroSenha.textContent =
+          senhaInput.value.length < 6
+            ? "A senha precisa ter pelo menos 6 caracteres."
+            : "As senhas precisam ser iguais.";
+
+        erroSenha.classList.remove("d-none");
+
+        senhaConfirmInput.classList.add("is-invalid");
+
+        valido = false;
+
+      } else {
+
+        erroSenha.classList.add("d-none");
+        senhaConfirmInput.classList.remove("is-invalid");
+      }
+
+
+      if (!valido) {
+        event.preventDefault();
+      }
+
+    });
+
+
+    // Limpa erro da senha ao digitar
+    senhaConfirmInput.addEventListener("input", function () {
+
+      if (senhaInput.value === senhaConfirmInput.value &&
+          senhaInput.value.length >= 6) {
+
+        erroSenha.classList.add("d-none");
+        senhaConfirmInput.classList.remove("is-invalid");
+
+      }
+
+    });
+
+  </script>
+
+<script src="/static/front/interface.js" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Registrar entrega{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-check2-circle me-2"></i>Registrar entrega</h1>
+<p class="subtitle">NF {{ item.nf_id_bling }} — {{ item.cliente_nome }}</p></div>
+{% if erro %}<div class="alerta alerta-danger"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ erro }}</span></div>{% endif %}
+
+<div class="card-config">
+  <form method="POST" enctype="multipart/form-data" class="formulario-vertical">
+    <div class="campo-cfg"><label>Data da entrega *</label><input type="date" name="data_entrega" value="{{ hoje }}" max="{{ hoje }}" required></div>
+    <div class="campo-cfg"><label>Quem recebeu *</label><input name="recebido_por" required maxlength="150"></div>
+    <div class="campo-cfg"><label>Meio de entrega *</label><input name="meio_entrega" required maxlength="100" placeholder="Transportadora, motoboy, retirada…"></div>
+    <div class="campo-cfg"><label>Foto do canhoto (JPG, PNG ou PDF, até 3 MB)</label><input type="file" name="canhoto" accept="image/jpeg,image/png,application/pdf"></div>
+    <div class="acoes-form-cfg">
+      <button class="btn-azul"><i class="bi bi-check-circle"></i> Salvar</button>
+      <a href="/entregas/" class="btn-cancelar-cfg">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

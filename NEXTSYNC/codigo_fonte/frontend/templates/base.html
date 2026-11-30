@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bling Automação{% endblock %}</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Preserve component styles, then apply the delivered front-end theme. -->
+  <link href="/static/css/style.css" rel="stylesheet">
+  {% include "_front_styles.html" %}
+  <script>
+    // Preferência de navbar (gravada pelo hub). Lida antes de pintar a página.
+    if (document.cookie.indexOf("navbar_visivel=0") !== -1) {
+      document.documentElement.classList.add("sem-navbar");
+    }
+  </script>
+</head>
+
+<body class="nextsync" data-interface="nextsync-v2">
+
+
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="container app-header" id="menu-principal">
+    <a class="logo" href="/dashboard">
+      <span id="n">Next</span><span id="S">SYNC</span>
+    </a>
+    <nav class="menu" aria-label="Navegação principal">
+      {% include "_nav_links.html" %}
+    </nav>
+
+    <button class="tema" id="alternarTema" type="button" aria-label="Alternar tema" title="Alternar tema">
+      <i class="bi bi-sun icone-sol" aria-hidden="true"></i>
+      <i class="bi bi-moon icone-lua" aria-hidden="true"></i>
+    </button>
+    <form action="/auth/logout" method="post" class="d-flex align-items-center">
+      <button type="submit" class="logout-btn">
+        <i class="bi bi-box-arrow-right me-1"></i>Sair
+      </button>
+    </form>
+  </header>
+
+  <main class="conteudo" id="conteudo" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/static/front/interface.js" defer></script>
+  {% block scripts %}{% endblock %}
+  <button type="button" class="btn-menu-flutuante" id="btnMenu" title="Mostrar menu" aria-label="Mostrar menu" aria-controls="menu-principal" aria-expanded="false">
+    <i class="bi bi-list"></i>
+  </button>
+
+</body>
+</html>
+

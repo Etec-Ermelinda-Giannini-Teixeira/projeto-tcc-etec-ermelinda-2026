@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Remanejar Categoria{% endblock %}
+{% block content %}
+<div class="titulopag"><i class="bi bi-arrow-left-right"></i><p class="mb-0">Remanejar Categoria</p></div>
+<div class="Subtpag">Passo 1: escolha a categoria de origem. Passo 2: marque os produtos e o destino.</div>
+
+<div class="inputs2 card-dark mt-3" style="height:auto;">
+  <form method="get" action="/produtos/remanejar" class="d-flex flex-wrap gap-2 align-items-end">
+    <div class="campo-grupo" style="flex:1 1 320px;">
+      <label>Categoria de origem</label>
+      <select name="origem_id" class="input-dark select-dark-arrow" required>
+        <option value="" disabled {% if not origem_id %}selected{% endif %}>— Escolha —</option>
+        {% for c in categorias %}
+        <option value="{{ c.id }}" {% if origem_id == c.id|string %}selected{% endif %}>{{ c.descricao }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn-acao"><span>Listar</span><span class="seta">→</span></button>
+  </form>
+</div>
+
+{% if origem_id %}
+<form method="post" action="/produtos/remanejar"
+      onsubmit="return confirm('Mover os produtos marcados? Isso altera o Bling.');">
+  <input type="hidden" name="origem_id" value="{{ origem_id }}">
+  <div class="tabela-produtos mt-4">
+    <div class="tabela-topo"><h2>Produtos ({{ produtos|length }})</h2>
+      <label style="font-size:.8rem;"><input type="checkbox" id="todos" class="opcoes"> Marcar todos</label></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th style="width:44px;"></th><th>Código</th><th>Nome</th></tr></thead>
+      <tbody>
+      {% for p in produtos %}
+        <tr><td><input class="opcoes item" type="checkbox" name="produto_ids" value="{{ p.id }}"></td>
+            <td class="mono">{{ p.codigo or '—' }}</td><td>{{ p.nome }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted-app">Nenhum produto.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+
+  {% if produtos %}
+  <div class="card-dark mt-4 d-flex flex-wrap gap-2" style="align-items:flex-end;">
+    <div class="campo-grupo" style="flex:1 1 320px;">
+      <label>Categoria de destino</label>
+      <select name="destino_id" class="input-dark select-dark-arrow" required>
+        <option value="" disabled selected>— Escolha —</option>
+        {% for c in categorias %}{% if c.id|string != origem_id %}
+        <option value="{{ c.id }}">{{ c.descricao }}</option>{% endif %}{% endfor %}
+      </select>
+    </div>
+    <button class="btn-acao"><span>Mover selecionados</span><span class="seta">→</span></button>
+  </div>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const t = document.getElementById("todos");
+if (t) t.addEventListener("change", () =>
+  document.querySelectorAll(".item").forEach(c => c.checked = t.checked));
+</script>
+{% endblock %}

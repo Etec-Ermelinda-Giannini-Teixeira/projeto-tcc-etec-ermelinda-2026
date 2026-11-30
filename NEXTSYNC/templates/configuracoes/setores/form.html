@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}{% if modo == "criar" %}Novo Setor{% else %}Editar Setor{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>
+        <i class="bi bi-diagram-3"></i>
+        {% if modo == "criar" %}Novo Setor{% else %}Editar Setor{% endif %}
+    </h2>
+    <p class="text-muted">
+        {% if modo == "criar" %}
+            Preencha os dados para criar um novo setor.
+        {% else %}
+            Altere os dados do setor "{{ setor.nome }}".
+        {% endif %}
+    </p>
+</div>
+
+{% if erro == "nome_obrigatorio" %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i> O nome do setor é obrigatório.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% elif erro %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i> {{ erro }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+{% if eh_admin %}
+<div class="alert alert-info d-flex align-items-start mb-4" role="alert">
+    <i class="bi bi-shield-lock-fill me-2 mt-1 flex-shrink-0"></i>
+    <div>
+        <strong>Cargo protegido.</strong> O setor "Administrador" sempre possui
+        todas as permissões do sistema e não pode ser excluído — isso garante
+        que a empresa nunca fique sem um usuário com acesso total.
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        {# Path absoluto — evita o bug de redirect relativo que já existiu aqui #}
+        <form method="POST"
+              action="{% if modo == 'criar' %}/configuracoes/setores/criar{% else %}/configuracoes/setores/{{ setor.id }}{% endif %}">
+
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome do Setor *</label>
+                <input type="text"
+                       class="form-control"
+                       id="nome"
+                       name="nome"
+                       value="{{ setor.nome if setor else '' }}"
+                       required
+                       maxlength="100"
+                       {% if eh_admin %}readonly{% endif %}
+                       placeholder="Ex: Financeiro, Comercial, Operações...">
+            </div>
+
+            <div class="mb-4">
+                <label for="descricao" class="form-label">Descrição</label>
+                <textarea class="form-control"
+                          id="descricao"
+                          name="descricao"
+                          rows="3"
+                          maxlength="500"
+                          placeholder="Descreva brevemente a função deste setor...">{{ setor.descricao if setor and setor.descricao else '' }}</textarea>
+            </div>
+
+            <!-- ── Setor Vendedor ───────────────────────────────────────── -->
+            <div class="mb-4">
+                <div class="form-check form-switch">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        name="eh_vendedor"
+                        id="eh_vendedor"
+                        value="true"
+                        {% if setor and setor.eh_vendedor %}checked disabled{% endif %}
+                    >
+                    <label class="form-check-label fw-semibold" for="eh_vendedor" style="font-size:.9rem;">
+                        Este é o setor de Vendedor?
+                    </label>
+                </div>
+                <div class="form-text" style="font-size:.77rem;">
+                    Ativa permissões fixas recomendadas (Dashboard + Criar Pedido) e passa a
+                    exigir vínculo com um vendedor do Bling para cada usuário deste setor.
+                    <strong>Atenção:</strong> depois de criado, este setor não pode deixar de ser
+                    Vendedor — só é possível excluí-lo (sem usuários vinculados).
+                </div>
+                {% if setor and setor.eh_vendedor %}
+                <!-- checkbox disabled não envia valor no POST — reenvia via hidden -->
+                <input type="hidden" name="eh_vendedor" value="true">
+                {% endif %}
+            </div>
+
+            <!-- ── Permissões / Acessos ─────────────────────────────────── -->
+            <div class="mb-4">
+                <p class="section-label mb-2">
+                    <i class="bi bi-key-fill me-1"></i>Permissões deste Setor
+                </p>
+
+                {% if eh_admin %}
+                <p class="text-muted" style="font-size:.83rem;">
+                    Todas as permissões abaixo estão marcadas e não podem ser desativadas.
+                </p>
+                {% elif setor and setor.eh_vendedor %}
+                <p class="text-muted" style="font-size:.83rem;">
+                    Setor Vendedor tem permissões fixas (Dashboard + Criar Pedido) e não podem ser alteradas.
+                </p>
+                {% endif %}
+
+                <div class="row g-2">
+                    {% for permissao in permissoes %}
+                    <div class="col-12 col-md-6">
+                        <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="permissao_ids"
+                                value="{{ permissao.id }}"
+                                id="perm{{ permissao.id }}"
+                                data-chave="{{ permissao.chave }}"
+                                {% if permissao.id in permissoes_do_setor or eh_admin or (setor and setor.eh_vendedor and permissao.chave in ['dashboard.visualizar', 'pedidos.criar']) %}checked{% endif %}
+                                {% if eh_admin or (setor and setor.eh_vendedor) or permissao.chave == 'dashboard.visualizar' %}disabled{% endif %}
+                            >
+                            <label class="form-check-label" for="perm{{ permissao.id }}" style="font-size:.875rem;">
+                                {{ permissao.chave }}
+                                {% if permissao.descricao %}
+                                <br><span class="text-muted" style="font-size:.75rem;">{{ permissao.descricao }}</span>
+                                {% endif %}
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {# Hidden inputs para enviar as permissões desativadas (disabled não envia no POST) #}
+                {% if eh_admin %}
+                    {% for permissao in permissoes %}
+                    <input type="hidden" name="permissao_ids" value="{{ permissao.id }}">
+                    {% endfor %}
+                {% elif setor and setor.eh_vendedor %}
+                    {% for permissao in permissoes %}
+                        {% if permissao.chave in ['dashboard.visualizar', 'pedidos.criar', 'pedidos.visualizar_area_vendedor'] %}
+                        <input type="hidden" name="permissao_ids" value="{{ permissao.id }}">
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    {% for permissao in permissoes %}
+                        {% if permissao.chave == 'dashboard.visualizar' %}
+                        <input type="hidden" name="permissao_ids" value="{{ permissao.id }}">
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i>
+                    {% if modo == "criar" %}Criar Setor{% else %}Salvar Alterações{% endif %}
+                </button>
+                <a href="/configuracoes/setores" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    const DEPENDENCIAS = {
+        "nfs.emitir": "nfs.visualizar",
+        "produtos.atualizar": "produtos.visualizar"
+    };
+
+    const porChave = {};
+    document.querySelectorAll("[data-chave]").forEach(function (el) {
+        porChave[el.dataset.chave] = el;
+    });
+
+    Object.keys(DEPENDENCIAS).forEach(function (dependente) {
+        const requisito = DEPENDENCIAS[dependente];
+        const elDependente = porChave[dependente];
+        const elRequisito = porChave[requisito];
+        if (!elDependente || !elRequisito) return;
+
+        elDependente.addEventListener("change", function () {
+            if (elDependente.checked) elRequisito.checked = true;
+        });
+        elRequisito.addEventListener("change", function () {
+            if (!elRequisito.checked) elDependente.checked = false;
+        });
+    });
+})();
+</script>
+{% endblock %}

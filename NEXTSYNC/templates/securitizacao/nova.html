@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Nova Operação{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-cash-coin me-2"></i>Nova Operação</h1>
+    <p class="subtitle">Passo 1: escolha os pedidos e a securitizadora. Nada é emitido nesta etapa.</p>
+</div>
+
+{% if erro %}
+<div class="alerta alerta-danger">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ erro }}</span>
+</div>
+{% endif %}
+
+{% if not securitizadoras %}
+<div class="alerta alerta-warning">
+    <i class="bi bi-info-circle"></i>
+    <span>Cadastre uma securitizadora antes. <a href="/securitizacao/securitizadoras" style="text-decoration:underline;">Ir para cadastro</a></span>
+</div>
+{% else %}
+
+<!-- Filtros: a busca é aplicada no backend e preservada na paginação. -->
+{% include "_filtros.html" %}
+
+<form action="/securitizacao/simular" method="post" id="form-operacao">
+    <div class="tabela-produtos mt-4">
+        <div class="tabela-topo"><h2>Pedidos em aberto</h2></div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:44px;"></th>
+                        <th>Pedido</th>
+                        <th>Data</th>
+                        <th>Cliente</th>
+                        <th class="text-end">Total (R$)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pedidos %}
+                    <tr>
+                        <td>
+                            <input class="opcoes pedido-checkbox" type="checkbox" name="pedido_ids"
+                                   value="{{ p.id }}" aria-label="Selecionar pedido {{ p.numero or p.id }}">
+                        </td>
+                        <td class="mono">#{{ p.numero or p.id }}</td>
+                        <td>{{ p.data or '—' }}</td>
+                        <td>{{ (p.contato or {}).get('nome') or '—' }}</td>
+                        <td class="text-end">{{ '%.2f'|format(p.total or p.totalVenda or 0) | replace('.', ',') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-muted-app">Nenhum pedido em aberto encontrado para os filtros informados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Paginação mantém os filtros ativos. Os pedidos selecionados são preservados ao trocar de página. -->
+    {% include "_paginacao.html" %}
+
+    <div class="card-dark mt-4 d-flex flex-wrap gap-2" style="align-items:flex-end;">
+        <div class="campo-grupo" style="flex:1 1 260px;">
+            <label for="sec">Securitizadora</label>
+            <select name="securitizadora_id" id="sec" class="input-dark" required>
+                {% for s in securitizadoras %}
+                <option value="{{ s.id }}" data-taxa="{{ s.taxa_padrao }}">{{ s.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="campo-grupo" style="flex:1 1 180px;">
+            <label for="taxa">Taxa ao dia (%)</label>
+            <input type="number" step="0.0001" min="0" name="taxa_dia" id="taxa" class="input-dark" required>
+        </div>
+        <div class="campo-grupo" style="flex:1 1 180px;">
+            <label for="data_base">Data base</label>
+            <input type="date" name="data_base" id="data_base" value="{{ hoje }}" class="input-dark" required>
+        </div>
+        <button type="submit" class="btn-acao">
+            <span>Simular</span><span class="seta">→</span>
+        </button>
+    </div>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    "use strict";
+
+    const sec = document.getElementById("sec");
+    const taxa = document.getElementById("taxa");
+
+    if (sec && taxa) {
+        function preencherTaxa() {
+            const opcao = sec.options[sec.selectedIndex];
+            if (opcao) taxa.value = opcao.dataset.taxa || "";
+        }
+        sec.addEventListener("change", preencherTaxa);
+        preencherTaxa();
+    }
+
+    const form = document.getElementById("form-operacao");
+    if (!form) return;
+
+    const chaveSelecao = "securitizacao_pedidos_selecionados";
+    const checkboxes = Array.from(form.querySelectorAll(".pedido-checkbox"));
+    let selecionados = new Set();
+
+    try {
+        const salvos = JSON.parse(sessionStorage.getItem(chaveSelecao) || "[]");
+        selecionados = new Set(salvos.map(String));
+    } catch (_) {
+        selecionados = new Set();
+    }
+
+    // Restaura os pedidos marcados antes de trocar de página ou filtro.
+    checkboxes.forEach(function (checkbox) {
+        checkbox.checked = selecionados.has(String(checkbox.value));
+    });
+
+    function salvarSelecao() {
+        checkboxes.forEach(function (checkbox) {
+            const id = String(checkbox.value);
+            if (checkbox.checked) selecionados.add(id);
+            else selecionados.delete(id);
+        });
+        sessionStorage.setItem(chaveSelecao, JSON.stringify(Array.from(selecionados)));
+    }
+
+    checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", salvarSelecao);
+    });
+
+    form.addEventListener("submit", function (event) {
+        salvarSelecao();
+        if (selecionados.size === 0) {
+            event.preventDefault();
+            alert("Selecione pelo menos um pedido para continuar.");
+            return;
+        }
+
+        // Envia todos os selecionados, inclusive os que estão em outras páginas.
+        checkboxes.forEach(function (checkbox) {
+            checkbox.disabled = true;
+        });
+        selecionados.forEach(function (id) {
+            const hidden = document.createElement("input");
+            hidden.type = "hidden";
+            hidden.name = "pedido_ids";
+            hidden.value = id;
+            form.appendChild(hidden);
+        });
+        sessionStorage.removeItem(chaveSelecao);
+    });
+})();
+</script>
+{% endblock %}

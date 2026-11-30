@@ -1,0 +1,588 @@
+{% extends "base.html" %}
+{% block title %}Novo Pedido — Bling Automação{% endblock %}
+
+{% block content %}
+
+<!-- ── Cabeçalho ──────────────────────────────────────────────── -->
+<div class="page-header">
+    <h1><i class="bi bi-cart-plus me-2" style="color: var(--primary);"></i>Novo Pedido</h1>
+    <p class="subtitle">Selecione o cliente e monte o pedido com os produtos desejados.</p>
+</div>
+
+<!-- ── Indicador de etapas ──────────────────────────────────────── -->
+<div class="d-flex align-items-center gap-2 mb-4" style="font-size:.85rem;">
+    <span id="step-badge-1" class="badge bg-primary">1. Cliente</span>
+    <i class="bi bi-arrow-right text-muted"></i>
+    <span id="step-badge-2" class="badge bg-secondary">2. Produtos</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ETAPA 1 — Busca e seleção de cliente
+     ═══════════════════════════════════════════════════════════════ -->
+<div id="etapa-cliente" class="card mb-4">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <span class="fw-semibold" style="font-size:.9rem;">
+            <i class="bi bi-person-search me-1"></i>Buscar Cliente
+        </span>
+    </div>
+    <div class="card-body p-4">
+
+        <div class="input-group mb-3">
+            <span class="input-group-text bg-light">
+                <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text" id="input-busca-cliente" class="form-control" placeholder="Nome ou CNPJ/CPF do cliente"
+                autocomplete="off">
+            <button type="button" id="btn-buscar-cliente" class="btn btn-primary fw-semibold px-4">
+                Buscar
+            </button>
+        </div>
+
+        <!-- Aviso de erro (integração inativa, timeout, etc) -->
+        <div id="alerta-erro-cliente" class="alert alert-danger d-none py-2" style="font-size:.83rem;"></div>
+
+        <!-- Resultados da busca — cards clicáveis -->
+        <div id="resultados-clientes" class="d-flex flex-column gap-2"></div>
+
+        <!-- Estado vazio inicial -->
+        <div id="estado-vazio-cliente" class="empty-state py-4">
+            <i class="bi bi-people"></i>
+            <p class="fw-semibold mb-1">Digite um nome ou CNPJ/CPF acima</p>
+            <p style="font-size:.85rem;">Os resultados aparecerão aqui após a busca.</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- Cliente confirmado — barra de resumo (aparece após seleção) -->
+<div id="cliente-confirmado" class="alert alert-success d-none d-flex align-items-center justify-content-between mb-4"
+    role="alert">
+    <div>
+        <i class="bi bi-check-circle-fill me-2"></i>
+        Cliente selecionado: <strong id="texto-cliente-confirmado"></strong>
+    </div>
+    <button type="button" id="btn-trocar-cliente" class="btn btn-sm btn-outline-success">
+        <i class="bi bi-arrow-repeat me-1"></i>Trocar
+    </button>
+</div>
+
+<!-- Botão Finalizar — fluxo normal, logo abaixo do cliente confirmado -->
+<div class="d-flex justify-content-end mb-4">
+    <button type="button" id="btn-finalizar" class="btn btn-lg btn-primary shadow d-none"
+        style="border-radius:2rem; padding:.7rem 1.4rem;">
+        <i class="bi bi-check2-circle me-2"></i>Finalizar
+        <span id="badge-carrinho" class="badge bg-light text-primary ms-2">0</span>
+    </button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ETAPA 2 — Categoria + Grid de produtos
+     ═══════════════════════════════════════════════════════════════ -->
+<div id="etapa-produtos" class="d-none">
+
+    <div class="card mb-4">
+        <div class="card-body p-4">
+            <label class="form-label fw-semibold" style="font-size:.875rem;">
+                <i class="bi bi-search me-1"></i>Buscar Produto (nome ou código)
+            </label>
+            <div class="input-group">
+                <input type="text" id="input-busca-produto" class="form-control" placeholder="Ex: ED0326 ou Camiseta"
+                    autocomplete="off">
+                <button type="button" id="btn-buscar-produto" class="btn btn-primary fw-semibold px-4">
+                    Buscar
+                </button>
+                <button type="button" id="btn-limpar-busca-produto" class="btn btn-outline-secondary d-none">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="form-text" style="font-size:.77rem;">
+                A busca ignora a categoria selecionada abaixo — procura em todo o catálogo.
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body p-4">
+            <label for="select-categoria" class="form-label fw-semibold" style="font-size:.875rem;">
+                <i class="bi bi-filter me-1"></i>Ou Filtrar por Categoria
+            </label>
+            <select id="select-categoria" class="form-select">
+                <option value="" selected disabled>— Escolha uma categoria —</option>
+                {% for cat in categorias %}
+                <option value="{{ cat.id }}">{{ cat.descricao }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div id="loading-produtos" class="text-center py-5 d-none">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted mt-2" style="font-size:.85rem;">Carregando produtos…</p>
+    </div>
+
+    <div id="alerta-erro-produtos" class="alert alert-danger d-none py-2" style="font-size:.83rem;"></div>
+
+    <div id="estado-vazio-produtos" class="empty-state">
+        <i class="bi bi-box-seam"></i>
+        <p class="fw-semibold mb-1">Selecione uma categoria</p>
+        <p style="font-size:.85rem;">Os produtos aparecerão aqui.</p>
+    </div>
+
+    <!-- Grid de cards de produto -->
+    <div id="grid-produtos" class="row g-3"></div>
+
+    <div id="paginacao-produtos" class="d-flex justify-content-between align-items-center mt-3 d-none">
+        <button type="button" id="btn-pagina-anterior" class="btn btn-outline-secondary btn-sm" disabled>
+            <i class="bi bi-arrow-left me-1"></i>Anterior
+        </button>
+        <span id="texto-pagina-atual" class="text-muted" style="font-size:.83rem;"></span>
+        <button type="button" id="btn-proxima-pagina" class="btn btn-outline-primary btn-sm">
+            Próxima<i class="bi bi-arrow-right ms-1"></i>
+        </button>
+    </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     Resumo do carrinho
+     ═══════════════════════════════════════════════════════════════ -->
+
+
+<!-- Modal com o JSON final (saída do protótipo) -->
+<div class="modal fade" id="modalResultado" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-filetype-json me-2"></i>Pedido Montado (JSON)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted" style="font-size:.83rem;">
+                    Protótipo — nenhum dado foi enviado ao servidor. Este é o JSON final do pedido.
+                </p>
+                <pre id="json-resultado" class="bg-light p-3 rounded"
+                    style="max-height:400px; overflow:auto; font-size:.8rem;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btn-copiar-json" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-clipboard me-1"></i>Copiar
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+    (function () {
+        "use strict";
+
+        // ── Estado global do pedido (tudo client-side, nada é salvo no servidor) ──
+        const estado = {
+            cliente: null,          // {id, nome, documento}
+            // Carrinho indexado por codigo da variação -> soma quantidades repetidas
+            carrinho: new Map(),    // codigo_variacao -> {codigo_pai, nome_pai, tamanho, codigo_variacao, preco, quantidade}
+        };
+
+        // ── Referências DOM ──────────────────────────────────────────────────────
+        const $ = (id) => document.getElementById(id);
+
+        const inputBusca = $("input-busca-cliente");
+        const btnBuscarCliente = $("btn-buscar-cliente");
+        const resultadosClientes = $("resultados-clientes");
+        const estadoVazioCliente = $("estado-vazio-cliente");
+        const alertaErroCliente = $("alerta-erro-cliente");
+
+        const etapaCliente = $("etapa-cliente");
+        const etapaProdutos = $("etapa-produtos");
+        const clienteConfirmado = $("cliente-confirmado");
+        const textoClienteConf = $("texto-cliente-confirmado");
+        const btnTrocarCliente = $("btn-trocar-cliente");
+
+        const selectCategoria = $("select-categoria");
+        const loadingProdutos = $("loading-produtos");
+        const alertaErroProdutos = $("alerta-erro-produtos");
+        const estadoVazioProdutos = $("estado-vazio-produtos");
+        const gridProdutos = $("grid-produtos");
+
+        const btnFinalizar = $("btn-finalizar");
+        const badgeCarrinho = $("badge-carrinho");
+        const jsonResultado = $("json-resultado");
+        const btnCopiarJson = $("btn-copiar-json");
+
+        const stepBadge1 = $("step-badge-1");
+        const stepBadge2 = $("step-badge-2");
+
+        // ── Helpers de UI ────────────────────────────────────────────────────────
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function mostrarErro(elAlerta, mensagem) {
+            elAlerta.textContent = mensagem;
+            elAlerta.classList.remove("d-none");
+        }
+
+        function ocultarErro(elAlerta) {
+            elAlerta.classList.add("d-none");
+        }
+
+        // ── Etapa 1 — Busca de cliente ───────────────────────────────────────────
+
+        async function buscarClientes() {
+            const termo = inputBusca.value.trim();
+            if (termo.length < 2) {
+                mostrarErro(alertaErroCliente, "Digite ao menos 2 caracteres para buscar.");
+                return;
+            }
+            ocultarErro(alertaErroCliente);
+
+            btnBuscarCliente.disabled = true;
+            btnBuscarCliente.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+            try {
+                const resp = await fetch(`/pedido/clientes/buscar?termo=${encodeURIComponent(termo)}`);
+                const dados = await resp.json();
+
+                if (!resp.ok) {
+                    mostrarErro(alertaErroCliente, dados.erro || "Erro ao buscar clientes.");
+                    resultadosClientes.innerHTML = "";
+                    return;
+                }
+
+                renderizarClientes(dados.clientes || []);
+            } catch (e) {
+                mostrarErro(alertaErroCliente, "Falha de conexão ao buscar clientes.");
+            } finally {
+                btnBuscarCliente.disabled = false;
+                btnBuscarCliente.textContent = "Buscar";
+            }
+        }
+
+        function renderizarClientes(clientes) {
+            estadoVazioCliente.classList.add("d-none");
+            resultadosClientes.innerHTML = "";
+
+            if (clientes.length === 0) {
+                resultadosClientes.innerHTML = `
+        <div class="empty-state py-3">
+          <i class="bi bi-person-x"></i>
+          <p class="fw-semibold mb-0">Nenhum cliente encontrado</p>
+        </div>`;
+                return;
+            }
+
+            clientes.forEach((cliente) => {
+                const card = document.createElement("div");
+                card.className = "cliente-card d-flex justify-content-between align-items-center";
+                card.innerHTML = `
+        <div>
+          <div class="fw-semibold">${escapeHtml(cliente.nome)}</div>
+          <div class="text-muted mono" style="font-size:.78rem;">${escapeHtml(cliente.documento || "sem documento")}</div>
+        </div>
+        <i class="bi bi-chevron-right text-muted"></i>
+      `;
+                card.addEventListener("click", () => confirmarCliente(cliente));
+                resultadosClientes.appendChild(card);
+            });
+        }
+
+        function confirmarCliente(cliente) {
+            estado.cliente = cliente;
+
+            textoClienteConf.textContent = `${cliente.nome}${cliente.documento ? " — " + cliente.documento : ""}`;
+            clienteConfirmado.classList.remove("d-none");
+
+            etapaCliente.classList.add("d-none");
+            etapaProdutos.classList.remove("d-none");
+
+            stepBadge1.className = "badge bg-success";
+            stepBadge2.className = "badge bg-primary";
+
+            btnFinalizar.classList.remove("d-none");
+        }
+
+        btnTrocarCliente.addEventListener("click", () => {
+            estado.cliente = null;
+            clienteConfirmado.classList.add("d-none");
+            etapaCliente.classList.remove("d-none");
+            etapaProdutos.classList.add("d-none");
+            stepBadge1.className = "badge bg-primary";
+            stepBadge2.className = "badge bg-secondary";
+        });
+
+        btnBuscarCliente.addEventListener("click", buscarClientes);
+        inputBusca.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); buscarClientes(); }
+        });
+
+               // ── Etapa 2 — Produtos (por categoria OU por busca global) ───────────────
+
+        const inputBuscaProduto     = $("input-busca-produto");
+        const btnBuscarProduto      = $("btn-buscar-produto");
+        const btnLimparBuscaProduto = $("btn-limpar-busca-produto");
+
+        const paginacaoProdutos  = $("paginacao-produtos");
+        const btnPaginaAnterior  = $("btn-pagina-anterior");
+        const btnProximaPagina   = $("btn-proxima-pagina");
+        const textoPaginaAtual   = $("texto-pagina-atual");
+
+        // Estado do "modo atual" — sempre um objeto explícito, nunca inferido a
+        // partir de dois campos soltos que podem ficar dessincronizados.
+        let modoAtual = null; // { tipo: "categoria", valor: "123" } | { tipo: "busca", valor: "maori" }
+        let paginaAtual = 1;
+        let temProximaPagina = false;
+
+        selectCategoria.addEventListener("change", () => {
+            const categoriaId = selectCategoria.value;
+            if (!categoriaId) return;
+
+            limparCampoBuscaSemDispararEventos();
+            modoAtual = { tipo: "categoria", valor: categoriaId };
+            carregarPaginaProdutos(1);
+        });
+
+        btnBuscarProduto.addEventListener("click", () => {
+            const termo = inputBuscaProduto.value.trim();
+            if (termo.length < 2) {
+                mostrarErro(alertaErroProdutos, "Digite ao menos 2 caracteres para buscar.");
+                return;
+            }
+
+            limparSelectCategoriaSemDispararEventos();
+            btnLimparBuscaProduto.classList.remove("d-none");
+            modoAtual = { tipo: "busca", valor: termo };
+            carregarPaginaProdutos(1);
+        });
+
+        inputBuscaProduto.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); btnBuscarProduto.click(); }
+        });
+
+        btnLimparBuscaProduto.addEventListener("click", () => {
+            modoAtual = null;
+            limparCampoBuscaSemDispararEventos();
+            gridProdutos.innerHTML = "";
+            paginacaoProdutos.classList.add("d-none");
+            estadoVazioProdutos.classList.remove("d-none");
+        });
+
+        function limparCampoBuscaSemDispararEventos() {
+            inputBuscaProduto.value = "";
+            btnLimparBuscaProduto.classList.add("d-none");
+        }
+
+        function limparSelectCategoriaSemDispararEventos() {
+            selectCategoria.value = "";
+        }
+
+        btnPaginaAnterior.addEventListener("click", () => {
+            if (paginaAtual > 1) carregarPaginaProdutos(paginaAtual - 1);
+        });
+
+        btnProximaPagina.addEventListener("click", () => {
+            if (temProximaPagina) carregarPaginaProdutos(paginaAtual + 1);
+        });
+
+        async function carregarPaginaProdutos(pagina) {
+            if (!modoAtual) return; // defesa: nunca deveria ser chamado sem modo definido
+
+            ocultarErro(alertaErroProdutos);
+            estadoVazioProdutos.classList.add("d-none");
+            paginacaoProdutos.classList.add("d-none");
+            gridProdutos.innerHTML = "";
+            loadingProdutos.classList.remove("d-none");
+
+            const url = modoAtual.tipo === "busca"
+                ? `/pedido/produtos/buscar?termo=${encodeURIComponent(modoAtual.valor)}&pagina=${pagina}`
+                : `/pedido/produtos?categoria_id=${encodeURIComponent(modoAtual.valor)}&pagina=${pagina}`;
+
+            try {
+                const resp = await fetch(url);
+                const dados = await resp.json();
+
+                if (!resp.ok) {
+                    mostrarErro(alertaErroProdutos, dados.erro || "Erro ao carregar produtos.");
+                    return;
+                }
+
+                paginaAtual = dados.pagina;
+                temProximaPagina = dados.tem_proxima;
+                renderizarProdutos(dados.itens || []);
+                atualizarControlesPaginacao();
+            } catch (e) {
+                mostrarErro(alertaErroProdutos, "Falha de conexão ao carregar produtos.");
+            } finally {
+                loadingProdutos.classList.add("d-none");
+            }
+        }
+
+        function atualizarControlesPaginacao() {
+            paginacaoProdutos.classList.remove("d-none");
+            btnPaginaAnterior.disabled = paginaAtual <= 1;
+            btnProximaPagina.disabled = !temProximaPagina;
+            textoPaginaAtual.textContent = `Página ${paginaAtual}`;
+        }
+
+        function renderizarProdutos(produtos) {
+            gridProdutos.innerHTML = "";
+
+            if (produtos.length === 0) {
+                estadoVazioProdutos.innerHTML = `
+        <i class="bi bi-box-seam"></i>
+        <p class="fw-semibold mb-1">Nenhum produto encontrado</p>`;
+                estadoVazioProdutos.classList.remove("d-none");
+                paginacaoProdutos.classList.add("d-none");
+                return;
+            }
+
+            produtos.forEach((produto) => montarCardProduto(produto));
+        }
+
+        function montarCardProduto(produto) {
+            const col = document.createElement("div");
+            col.className = "col-12 col-sm-6 col-lg-4 col-xl-3";
+
+            const fotoHtml = produto.foto
+                ? `<img src="${escapeHtml(produto.foto)}" class="produto-card-foto" alt="${escapeHtml(produto.nome)}" loading="lazy" onerror="this.outerHTML='<div class=\\'produto-card-foto-placeholder\\'><i class=\\'bi bi-image\\'></i></div>'">`
+                : `<div class="produto-card-foto-placeholder"><i class="bi bi-image"></i></div>`;
+
+            const tamanhosHtml = produto.variacoes.map((v) => `
+      <div class="col-6 mb-2">
+        <div class="tamanho-label">${escapeHtml(v.tamanho)}</div>
+        <input
+          type="number" min="0" value="0"
+          class="form-control form-control-sm input-quantidade"
+          data-codigo-variacao="${escapeHtml(v.codigo)}"
+          data-id-variacao="${v.id}"
+          data-tamanho="${escapeHtml(v.tamanho)}"
+          data-preco="${v.preco}"
+        >
+      </div>
+    `).join("");
+
+            col.innerHTML = `
+      <div class="produto-card">
+        ${fotoHtml}
+        <div class="p-2">
+          <div class="fw-semibold" style="font-size:.85rem; line-height:1.2;" title="${escapeHtml(produto.nome)}">
+            ${escapeHtml(produto.nome)}
+          </div>
+          <div class="text-muted mono mb-2" style="font-size:.72rem;">${escapeHtml(produto.codigo)}</div>
+
+          <div class="row g-1">
+            ${tamanhosHtml}
+          </div>
+
+          <button type="button" class="btn btn-sm btn-outline-primary w-100 mt-1 btn-adicionar-produto">
+            <i class="bi bi-plus-lg me-1"></i>Adicionar
+          </button>
+        </div>
+      </div>
+    `;
+
+            col.querySelector(".btn-adicionar-produto").addEventListener("click", () => {
+                adicionarAoCarrinho(produto, col);
+            });
+
+            gridProdutos.appendChild(col);
+        }
+
+        function adicionarAoCarrinho(produto, colElemento) {
+            const inputs = colElemento.querySelectorAll(".input-quantidade");
+            let algumAdicionado = false;
+
+            inputs.forEach((input) => {
+                const quantidade = parseInt(input.value, 10) || 0;
+                if (quantidade <= 0) return;
+
+                algumAdicionado = true;
+                const codigoVariacao = input.dataset.codigoVariacao;
+                const idVariacao = input.dataset.idVariacao;
+                const tamanho = input.dataset.tamanho;
+                const preco = parseFloat(input.dataset.preco) || 0;
+
+                const existente = estado.carrinho.get(codigoVariacao);
+                if (existente) {
+                    existente.quantidade += quantidade;
+                } else {
+                    estado.carrinho.set(codigoVariacao, {
+                        codigo_pai: produto.codigo,
+                        nome_produto: produto.nome,
+                        tamanho: tamanho,
+                        codigo_variacao: codigoVariacao,
+                        id_variacao: idVariacao,
+                        preco_unitario: preco,
+                        quantidade: quantidade,
+                    });
+                }
+
+                input.value = 0;
+            });
+
+            if (algumAdicionado) {
+                atualizarBadgeCarrinho();
+            }
+        }
+
+        function atualizarBadgeCarrinho() {
+            let totalItens = 0;
+            estado.carrinho.forEach((item) => { totalItens += item.quantidade; });
+            badgeCarrinho.textContent = totalItens;
+        }
+
+        // ── Finalizar — monta e exibe o JSON puro do pedido ──────────────────────
+
+        btnFinalizar.addEventListener("click", () => {
+            if (estado.carrinho.size === 0) {
+                alert("Adicione ao menos um produto antes de finalizar.");
+                return;
+            }
+
+            const pedidoFinal = {
+                cliente: estado.cliente,
+                itens: Array.from(estado.carrinho.values()),
+            };
+
+            if (!confirm("Enviar o pedido ao Bling?")) return;
+
+            btnFinalizar.disabled = true;
+            fetch("/pedido/criar", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(pedidoFinal),
+            })
+                .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+                .then(({ ok, d }) => {
+                    if (!ok) { alert(d.erro || "Erro ao criar pedido."); return; }
+                    alert("Pedido criado no Bling! ID: " + d.id);
+                    window.location.href = "/area-vendedor/";
+                })
+                .catch(() => alert("Falha de conexão."))
+                .finally(() => { btnFinalizar.disabled = false; });
+        });
+
+        btnCopiarJson.addEventListener("click", () => {
+            navigator.clipboard.writeText(jsonResultado.textContent).then(() => {
+                btnCopiarJson.innerHTML = '<i class="bi bi-check-lg me-1"></i>Copiado!';
+                setTimeout(() => {
+                    btnCopiarJson.innerHTML = '<i class="bi bi-clipboard me-1"></i>Copiar';
+                }, 1500);
+            });
+        });
+
+        // ── Utilitário — evita XSS ao injetar nomes/documentos vindos da API ─────
+        function escapeHtml(texto) {
+            const div = document.createElement("div");
+            div.textContent = texto ?? "";
+            return div.innerHTML;
+        }
+
+    })();
+</script>
+{% endblock %}

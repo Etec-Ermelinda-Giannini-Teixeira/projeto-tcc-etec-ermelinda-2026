@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Relatório de Preços — Bling Automação{% endblock %}
+
+{% block content %}
+
+<!-- ── Cabeçalho ──────────────────────────────────────────────── -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+  <div>
+    <div class="titulopag"><i class="bi bi-tags"></i><p class="mb-0">Relatório de Preços</p></div>
+    <div class="Subtpag">
+      Resultado da atualização em massa —
+      {% if percentual > 0 %}
+        aumento de <strong style="color: var(--accent);">+{{ '%.2f'|format(percentual) | replace('.', ',') }}%</strong>
+      {% elif percentual < 0 %}
+        desconto de <strong style="color: #f2a3a3;">{{ '%.2f'|format(percentual) | replace('.', ',') }}%</strong>
+      {% else %}
+        sem alteração (0%)
+      {% endif %}
+      aplicado.
+    </div>
+  </div>
+  <a href="/produtos/" class="btn-outline-dark">
+    <i class="bi bi-arrow-left"></i>Voltar a Preços
+  </a>
+</div>
+
+<!-- ── Cards de resumo ────────────────────────────────────────── -->
+<div class="inf_geral mt-3">
+
+  <div class="stat-card">
+    <span class="numero">{{ total or 0 }}</span>
+    <span class="texto">Total Processado</span>
+  </div>
+
+  <div class="stat-card stat-success">
+    <span class="numero">{{ resultados | length }}</span>
+    <span class="texto">Atualizados</span>
+  </div>
+
+  <div class="stat-card stat-danger">
+    <span class="numero">{{ erros | length }}</span>
+    <span class="texto">Com Erro</span>
+  </div>
+
+  <div class="stat-card" style="border-left-color: var(--warning-border);">
+    <span class="numero" style="{% if percentual > 0 %}color: var(--accent);{% elif percentual < 0 %}color: #f2a3a3;{% endif %}">
+      {% if percentual > 0 %}+{% endif %}{{ '%.2f'|format(percentual) | replace('.', ',') }}%
+    </span>
+    <span class="texto">Variação Aplicada</span>
+  </div>
+
+</div>
+
+<!-- ── Tabela de sucesso ───────────────────────────────────── -->
+{% if resultados %}
+<div class="tabela-produtos mt-4">
+  <div class="tabela-topo">
+    <h2><i class="bi bi-check-circle-fill" style="color: var(--success);"></i> Produtos Atualizados</h2>
+    <span class="badge-ok">{{ resultados | length }}</span>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th class="text-end">Preço Anterior (R$)</th>
+          <th class="text-end">Preço Novo (R$)</th>
+          <th class="text-end">Variação (R$)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in resultados %}
+        {% set variacao = item.preco_novo - item.preco_anterior %}
+        <tr>
+          <td class="fw-semibold">{{ item.nome or '—' }}</td>
+
+          <td class="text-end" style="color: var(--text-faint);">
+            {{ '%.2f'|format(item.preco_anterior) | replace('.', ',') }}
+          </td>
+
+          <td class="text-end fw-semibold">
+            {{ '%.2f'|format(item.preco_novo) | replace('.', ',') }}
+          </td>
+
+          <td class="text-end">
+            <span style="{% if variacao > 0 %}color: var(--accent);{% elif variacao < 0 %}color: #f2a3a3;{% else %}color: var(--text-faint);{% endif %} font-weight: 600;">
+              {% if variacao > 0 %}+{% endif %}{{ '%.2f'|format(variacao) | replace('.', ',') }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Tabela de erros ─────────────────────────────────────── -->
+{% if erros %}
+<div class="tabela-produtos mt-4">
+  <div class="tabela-topo">
+    <h2><i class="bi bi-x-circle-fill" style="color: var(--danger);"></i> Produtos Não Atualizados</h2>
+    <span class="badge-erro">{{ erros | length }}</span>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th class="text-end">Preço Anterior (R$)</th>
+          <th class="text-end">Preço Novo Tentado (R$)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in erros %}
+        <tr>
+          <td class="fw-semibold">{{ item.nome or '—' }}</td>
+          <td class="text-end" style="color: var(--text-faint);">
+            {{ '%.2f'|format(item.preco_anterior) | replace('.', ',') }}
+          </td>
+          <td class="text-end" style="color: var(--text-faint);">
+            {{ '%.2f'|format(item.preco_novo) | replace('.', ',') }}
+          </td>
+          <td><span class="badge-erro">Falha na API</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="validacao-msg" style="margin-top: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); border-top: 1px solid var(--border-subtle);">
+    <i class="bi bi-lightbulb"></i>
+    <span>Falhas na atualização via API Bling. Verifique permissões do token e tente novamente.</span>
+  </div>
+</div>
+{% endif %}
+
+<!-- Estado vazio -->
+{% if not resultados and not erros %}
+<div class="tabela-produtos mt-4">
+  <div class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <p class="fw-semibold mb-1">Nenhum produto processado</p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

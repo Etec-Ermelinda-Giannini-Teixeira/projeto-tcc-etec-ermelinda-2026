@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Operação #{{ op.id }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-cash-coin me-2"></i>Operação #{{ op.id }}</h1>
+  <p class="subtitle">{{ op.securitizadora.nome }} — taxa {{ op.taxa_dia }}% ao dia</p>
+</div>
+
+{% if op.status == 'processando' %}
+<div class="alerta alerta-warning"><i class="bi bi-hourglass-split"></i>
+  <span>Emitindo NFs… atualiza sozinho a cada 5s. Pode levar alguns minutos, não feche o sistema.</span></div>
+{% elif op.status == 'concluida' %}
+<div class="alerta alerta-success"><i class="bi bi-check-circle-fill"></i><span>Concluída{% if duracao is not none %} em {{ duracao // 60 }}min {{ duracao % 60 }}s{% endif %}. E-mail enviado à securitizadora.</span></div>
+{% elif op.status == 'parcial' %}
+<div class="alerta alerta-warning"><i class="bi bi-exclamation-triangle-fill"></i><span>Concluída com erros{% if duracao is not none %} em {{ duracao // 60 }}min {{ duracao % 60 }}s{% endif %}. Veja os itens abaixo.</span></div>
+{% else %}
+<div class="alerta alerta-danger"><i class="bi bi-x-circle-fill"></i><span>Falhou. Veja os itens abaixo.</span></div>
+{% endif %}
+
+<div class="inf_geral mt-3">
+  <div class="stat-card"><span class="numero">{{ '%.2f'|format(op.valor_bruto|float) | replace('.', ',') }}</span><span class="texto">Bruto (R$)</span></div>
+  <div class="stat-card stat-danger"><span class="numero">{{ '%.2f'|format(op.valor_desagio|float) | replace('.', ',') }}</span><span class="texto">Deságio (R$)</span></div>
+  <div class="stat-card stat-success"><span class="numero">{{ '%.2f'|format(op.valor_liquido|float) | replace('.', ',') }}</span><span class="texto">Líquido (R$)</span></div>
+</div>
+
+<div class="tabela-produtos mt-4"><div class="table-scroll"><table>
+  <thead><tr><th>Pedido</th><th>Cliente</th><th>Vencimento</th><th class="text-end">Valor</th><th>NF</th><th>Boleto</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for i in op.itens %}
+    <tr>
+      <td class="mono">#{{ i.pedido_id_bling }}</td><td>{{ i.cliente_nome }}</td>
+      <td>{{ i.vencimento.strftime('%d/%m/%Y') }}</td>
+      <td class="text-end">{{ '%.2f'|format(i.valor|float) | replace('.', ',') }}</td>
+      <td class="mono">{{ i.numero_nf or i.nf_id_bling or '—' }}</td>
+      <td class="mono">{{ i.numero_boleto or '—' }}</td>
+      <td>
+        {% if i.status_nf == 'sucesso' %}<span class="badge-ok">Emitida</span>
+        {% elif i.status_nf == 'erro' %}<span class="badge-erro">Erro</span>
+          <div style="font-size:.72rem;color:#f2a3a3;">{{ i.erro_descricao }}</div>
+        {% else %}<span class="badge-neutro">Aguardando</span>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+<a href="/securitizacao/" class="btn-outline-dark mt-3"><i class="bi bi-arrow-left"></i>Voltar</a>
+{% endblock %}
+
+{% block scripts %}
+{% if op.status == 'processando' %}
+<script>setTimeout(function () { location.reload(); }, 5000);</script>
+{% endif %}
+{% endblock %}

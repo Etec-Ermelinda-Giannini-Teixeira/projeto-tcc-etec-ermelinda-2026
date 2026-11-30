@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Entregas{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-box-seam me-2"></i>Entregas</h1>
+<p class="subtitle">Atrasada = prazo vencido e sem entrega registrada.</p></div>
+
+{% if sucesso %}<div class="alerta alerta-success"><i class="bi bi-check-circle-fill"></i><span>Entrega registrada!</span></div>{% endif %}
+{% if erro %}<div class="alerta alerta-danger"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ erro }}</span></div>{% endif %}
+
+<div class="inf_geral mt-3">
+  <a href="/entregas/?status=entregue" class="stat-card stat-success"><span class="numero">{{ cont.entregue }}</span><span class="texto">Entregues</span></a>
+  <a href="/entregas/?status=pendente" class="stat-card"><span class="numero">{{ cont.pendente }}</span><span class="texto">Pendentes</span></a>
+  <a href="/entregas/?status=atrasada" class="stat-card stat-danger"><span class="numero">{{ cont.atrasada }}</span><span class="texto">Atrasadas</span></a>
+</div>
+{% include "_filtros.html" %}
+
+<div class="tabela-produtos mt-4"><div class="table-scroll"><table>
+  <thead><tr><th>Operação</th><th>Pedido</th><th>NF</th><th>Cliente</th><th>Prazo</th><th class="text-end">Valor</th><th>Situação</th><th></th></tr></thead>
+    <tbody>
+  {% for g in grupos %}
+    <tr style="background:var(--surface-alt);">
+      <td colspan="5"><strong>NF {{ g.numero_nf or g.nf_id }}</strong> · {{ g.cliente }}
+        <span class="text-muted-app">· Pedido #{{ g.pedido }} · Op. #{{ g.operacao_id }} · {{ g.itens|length }} boleto(s)</span></td>
+      <td>{{ g.prazo.strftime('%d/%m/%Y') }}</td>
+      <td class="text-end"><strong>{{ '%.2f'|format(g.valor) | replace('.', ',') }}</strong></td>
+      <td>
+        {% if g.situacao == 'entregue' %}<span class="badge-ok">Entregue</span>
+        {% elif g.situacao == 'atrasada' %}<span class="badge-erro">Atrasada</span>
+        {% else %}<span class="badge-warning">Pendente</span>{% endif %}
+      </td>
+      <td>
+        {% if g.situacao != 'entregue' and g.nf_id %}
+        <a href="/prorrogacoes/nova?nf_id={{ g.nf_id }}" class="btn-icone-cfg" title="Prorrogar"><i class="bi bi-calendar2-plus"></i></a>
+        {% endif %}
+      </td>
+    </tr>
+    {% for x in g.itens %}{% set i = x.i %}
+    <tr>
+      <td></td><td></td>
+      <td class="mono">↳ {{ i.numero_boleto or '—' }}</td><td></td><td></td>
+      <td>{{ i.prazo_entrega.strftime('%d/%m/%Y') }}</td>
+      <td class="text-end">{{ '%.2f'|format(i.valor|float) | replace('.', ',') }}</td>
+      <td>
+        {% if x.situacao == 'entregue' %}<span class="badge-ok">Entregue</span>
+        {% elif x.situacao == 'atrasada' %}<span class="badge-erro">Atrasada</span>
+        {% else %}<span class="badge-warning">Pendente</span>{% endif %}
+      </td>
+      <td>
+        {% if x.situacao == 'entregue' %}
+          {% if x.tem_canhoto %}<a href="/entregas/{{ i.id }}/canhoto" target="_blank" class="btn-icone-cfg" title="Ver canhoto"><i class="bi bi-file-earmark-image"></i></a>{% endif %}
+        {% else %}
+          <a href="/entregas/{{ i.id }}/registrar" class="btn-icone-cfg sucesso" title="Registrar entrega"><i class="bi bi-check2-circle"></i></a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  {% else %}
+    <tr><td colspan="9" class="text-muted-app">Nenhum item.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% include "_paginacao.html" %}
+{% endblock %}

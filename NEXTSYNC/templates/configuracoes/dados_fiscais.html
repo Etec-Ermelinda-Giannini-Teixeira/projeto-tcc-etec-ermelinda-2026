@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Configurações — Dados Fiscais{% endblock %}
+
+{% block content %}
+<div class="cabecalho-config">
+  <div>
+    <h1><i class="bi bi-gear-fill"></i>Configurações</h1>
+  </div>
+</div>
+
+{% include "configuracoes/_tabs.html" %}
+
+{% if sucesso == "dados_atualizados" %}
+<div class="alerta alerta-success mt-3" role="alert">
+  <i class="bi bi-check-circle-fill"></i>
+  <span>Dados fiscais atualizados com sucesso!</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% endif %}
+
+{% if erro == "nome_obrigatorio" %}
+<div class="alerta alerta-danger mt-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span>O nome da empresa é obrigatório.</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% elif erro == "empresa_nao_encontrada" %}
+<div class="alerta alerta-danger mt-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span>Empresa não encontrada.</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% endif %}
+
+<div class="card-config mt-3">
+  <div class="card-titulo"><i class="bi bi-building"></i>Dados da Empresa</div>
+
+  <form method="POST" action="/configuracoes/fiscais" class="formulario-vertical">
+
+    <div class="campo-cfg">
+      <label for="nome_empresa">Nome da Empresa *</label>
+      <input type="text" id="nome_empresa" name="nome_empresa"
+             value="{{ empresa.nome_empresa }}"
+             required maxlength="200"
+             placeholder="Razão social ou nome fantasia">
+    </div>
+
+    <div class="campo-cfg">
+      <label for="cnpj">CNPJ</label>
+      <input type="text" id="cnpj" name="cnpj"
+             value="{{ empresa.cnpj }}"
+             readonly disabled>
+      {# CNPJ travado propositalmente — é chave do tenant, ver auth.py #}
+      <p class="aviso-cfg">
+        <i class="bi bi-lock-fill"></i>
+        O CNPJ não pode ser alterado pois é utilizado como identificador único
+        da empresa no sistema (login e criação do ambiente). Caso precise alterá-lo,
+        entre em contato com o suporte.
+      </p>
+    </div>
+
+    <div class="acoes-cfg" style="padding-left: 0;">
+      <button type="submit" class="btn-verde">
+        <i class="bi bi-floppy"></i> Salvar Alterações
+      </button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

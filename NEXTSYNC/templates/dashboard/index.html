@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — NextSYNC{% endblock %}
+{% block content %}
+{% set conectado = token_status and token_status.ativo %}
+{% set passos = (1 if conectado else 0) + (1 if total_nfs_emitidas else 0) + (1 if total_atualizacoes else 0) %}
+<div class="overview">
+  <header class="overview-heading">
+    <div><h1>Dashboard</h1><p>Suas operações e a conexão com o Bling.</p></div>
+    <a class="btn-acao" href="/pedidos/" id="nf"><i class="bi bi-plus" aria-hidden="true"></i>Emitir notas</a>
+  </header>
+  {% if erro %}
+  <div class="alerta alerta-danger" role="alert">
+    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+    <div>
+      {% if erro == 'oauth_state_invalido' %}
+        <strong>Não foi possível autorizar a conexão.</strong> Tente conectar o Bling novamente.
+      {% elif erro == 'bling_token_falhou' %}
+        <strong>A conexão não foi concluída.</strong> Confira as credenciais da integração e tente novamente.
+      {% elif erro == 'sem_integracao' %}
+        <strong>Bling desconectado.</strong> Conecte sua conta para continuar.
+      {% else %}{{ erro }}{% endif %}
+    </div>
+    <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()" aria-label="Fechar">&times;</button>
+  </div>
+  {% endif %}
+  {% if entregas_atrasadas %}
+  <div class="alerta alerta-warning overview-notice" role="alert">
+    <i class="bi bi-clock" aria-hidden="true"></i>
+    <span><strong>{{ entregas_atrasadas }} entrega(s) atrasada(s).</strong> Confira os prazos antes de continuar.</span>
+    <a href="/entregas/?status=atrasada">Ver entregas <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+    <a href="/prorrogacoes/">Prorrogar</a>
+  </div>
+  {% endif %}
+  <div class="overview-columns">
+    <section class="overview-work" aria-labelledby="activity-title">
+      <div class="section-heading"><h2 id="activity-title">Seu histórico</h2><span>Atividade acumulada</span></div>
+      <div class="activity-totals">
+        <div class="activity-total">
+          <span class="activity-label">Notas fiscais emitidas</span><span class="indicador-numero">{{ total_nfs_emitidas or 0 }}</span>
+          <a href="/nfs/historico">Consultar histórico <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="activity-total">
+          <span class="activity-label">Atualizações de preços</span><span class="indicador-numero">{{ total_atualizacoes or 0 }}</span>
+          <a href="/produtos/">Gerenciar preços <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <section class="work-shortcuts" aria-labelledby="shortcuts-title">
+        <div class="section-heading"><h2 id="shortcuts-title">Rotinas</h2></div>
+        <a href="/pedido/novo"><span class="shortcut-icon"><i class="bi bi-bag" aria-hidden="true"></i></span><span><strong>Novo pedido</strong><small>Selecione o cliente e os produtos.</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a href="/produtos/" id="Price"><span class="shortcut-icon"><i class="bi bi-tag" aria-hidden="true"></i></span><span><strong>Atualizar preços</strong><small>Aplique um ajuste por categoria ou produto.</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a href="/expedicao/"><span class="shortcut-icon"><i class="bi bi-truck" aria-hidden="true"></i></span><span><strong>Preparar expedição</strong><small>Organize notas, volumes e etiquetas.</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+      </section>
+    </section>
+    <aside class="connection-panel" aria-labelledby="connection-title">
+      <div class="connection-heading"><h2 id="connection-title">Integração Bling</h2><i class="bi bi-plug" aria-hidden="true"></i></div>
+      <span class="connection-status {{ 'connected' if conectado else 'disconnected' }}" id="status"><span aria-hidden="true"></span>{{ 'CONECTADO' if conectado else 'DESCONECTADO' }}</span>
+      {% if conectado %}
+      <p>Sua conta está autorizada para operar com o Bling.</p>
+      <dl class="connection-detail">
+        <div><dt>Renovação</dt><dd>Automática</dd></div>
+        {% if token_status.expires_at %}<div><dt>Autorização válida até</dt><dd>{{ token_status.expires_at.strftime('%d/%m/%Y às %H:%M') }}</dd></div>{% endif %}
+      </dl>
+      <form action="/auth/bling/desconectar" method="post"><button class="connection-disconnect" id="conectar" type="submit"><i class="bi bi-power" aria-hidden="true"></i>Desconectar</button></form>
+      {% else %}
+      <p>Conecte sua conta para emitir notas e atualizar dados dos produtos.</p>
+      <a href="/auth/bling/conectar" class="btn-acao">Conectar ao Bling</a>
+      {% endif %}
+    </aside>
+  </div>
+  <details class="setup-checklist" {% if passos < 3 %}open{% endif %}>
+    <summary><span>{{ 'Configuração inicial concluída' if passos == 3 else 'Configuração inicial' }}</span><span class="setup-count" id="pp-contador">{{ passos }} de 3</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+    <ol>
+      <li class="{{ 'done' if conectado }}"><span class="setup-check" aria-hidden="true">{% if conectado %}<i class="bi bi-check"></i>{% else %}1{% endif %}</span><span>Conectar o Bling</span>{% if not conectado %}<a href="/auth/bling/conectar">Conectar</a>{% endif %}</li>
+      <li class="{{ 'done' if total_nfs_emitidas }}"><span class="setup-check" aria-hidden="true">{% if total_nfs_emitidas %}<i class="bi bi-check"></i>{% else %}2{% endif %}</span><span>Emitir a primeira nota fiscal</span><a href="/pedidos/">Emitir nota</a></li>
+      <li class="{{ 'done' if total_atualizacoes }}"><span class="setup-check" aria-hidden="true">{% if total_atualizacoes %}<i class="bi bi-check"></i>{% else %}3{% endif %}</span><span>Atualizar preços dos produtos</span><a href="/produtos/">Atualizar</a></li>
+    </ol>
+  </details>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Prorrogar{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="bi bi-calendar2-plus me-2"></i>Prorrogar NF {{ itens[0].numero_nf or nf_id }}</h1>
+<p class="subtitle">{{ itens[0].cliente_nome }} — enviado para {{ itens[0].operacao.securitizadora.email }}</p></div>
+{% if erro %}<div class="alerta alerta-danger"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ erro }}</span></div>{% endif %}
+
+<div class="card-config">
+  <form method="POST" action="/prorrogacoes/nova" class="formulario-vertical"
+        onsubmit="return confirm('Enviar e-mail à securitizadora?');">
+    <input type="hidden" name="nf_id" value="{{ nf_id }}">
+
+    <div class="campo-cfg"><label>Nova data de entrega *</label>
+      <input type="date" id="nova_entrega" name="nova_entrega" min="{{ hoje }}" required></div>
+
+    <div class="tabela-container-cfg" style="margin-bottom:1.1rem;"><div class="table-scroll"><table>
+      <thead><tr><th></th><th>Boleto</th><th>Valor</th><th>Venc. atual</th><th>Novo venc.</th><th>Dias</th></tr></thead>
+      <tbody>
+      {% for i in itens %}
+        <tr data-venc="{{ i.vencimento.isoformat() }}">
+          <td><input type="checkbox" name="item_ids" value="{{ i.id }}" checked></td>
+          <td class="mono">{{ i.numero_boleto or i.id }}</td>
+          <td>{{ '%.2f'|format(i.valor|float) | replace('.', ',') }}</td>
+          <td>{{ i.vencimento.strftime('%d/%m/%Y') }}</td>
+          <td class="novo-venc">—</td><td class="dias">—</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div></div>
+
+    <div class="campo-cfg"><label>Mensagem (edite à vontade; mantenha os trechos entre {chaves}, eles são preenchidos sozinhos)</label>
+      <textarea name="mensagem" rows="14" required>{{ rascunho }}</textarea></div>
+    <div class="acoes-form-cfg">
+      <button class="btn-azul"><i class="bi bi-send"></i> Enviar</button>
+      <a href="/prorrogacoes/" class="btn-cancelar-cfg">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const inp = document.getElementById("nova_entrega");
+  const DIAS_ANTES = 5;
+  function fmt(d) { return d.toLocaleDateString("pt-BR", { timeZone: "UTC" }); }
+  inp.addEventListener("change", function () {
+    if (!inp.value) return;
+    const novo = new Date(inp.value + "T00:00:00Z");
+    novo.setUTCDate(novo.getUTCDate() + DIAS_ANTES);
+    document.querySelectorAll("tr[data-venc]").forEach(function (tr) {
+      const atual = new Date(tr.dataset.venc + "T00:00:00Z");
+      tr.querySelector(".novo-venc").textContent = fmt(novo);
+      tr.querySelector(".dias").textContent = Math.round((novo - atual) / 86400000);
+    });
+  });
+})();
+</script>
+{% endblock %}

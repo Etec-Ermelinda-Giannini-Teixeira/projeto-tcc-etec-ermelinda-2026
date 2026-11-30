@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Preços Manuais{% endblock %}
+{% block content %}
+<div class="titulopag"><i class="bi bi-tag"></i><p class="mb-0">Preços Manuais</p></div>
+<div class="Subtpag">Busque por nome ou código, marque os produtos e aplique o percentual.</div>
+<a href="/produtos/" class="btn-outline-dark mt-2"><i class="bi bi-arrow-left"></i>Preços por categoria</a>
+
+{% if erro %}
+<div class="alerta alerta-danger mt-3"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ erro }}</span></div>
+{% endif %}
+
+<div class="card-dark mt-3">
+  <form method="get" action="/produtos/manual" class="d-flex flex-wrap gap-2 align-items-end">
+    <div class="campo-grupo" style="flex:1 1 320px;">
+      <label for="q">Nome ou código</label>
+      <input id="q" name="q" value="{{ q }}" class="input-dark" placeholder="Ex: ED0326 ou Camiseta" autocomplete="off" required>
+    </div>
+    <button class="btn-acao"><span>Buscar</span><span class="seta">→</span></button>
+  </form>
+</div>
+
+{% if q %}
+<form method="post" action="/produtos/manual"
+      onsubmit="return confirm('Aplicar o percentual nos produtos marcados? Isso altera o Bling.');">
+  <div class="tabela-produtos mt-4">
+    <div class="tabela-topo">
+      <h2>Produtos ({{ produtos|length }})</h2>
+      <label style="font-size:.8rem;"><input type="checkbox" id="todos" class="opcoes"> Marcar todos</label>
+    </div>
+    <div class="table-scroll"><table>
+      <thead><tr><th style="width:44px;"></th><th>Código</th><th>Nome</th><th class="text-end">Preço (R$)</th></tr></thead>
+      <tbody>
+      {% for p in produtos %}
+        <tr>
+          <td><input class="opcoes item" type="checkbox" name="produto_ids" value="{{ p.id }}"></td>
+          <td class="mono">{{ p.codigo or '—' }}</td>
+          <td>{{ p.nome }}</td>
+          <td class="text-end">{{ '%.2f'|format((p.preco or 0)|float) | replace('.', ',') }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="text-muted-app">Nenhum produto encontrado.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+
+  {% if produtos %}
+  <div class="card-dark mt-4 d-flex flex-wrap gap-2" style="align-items:flex-end;">
+    <div class="Porc campo-percentual">
+      <input type="number" name="percentual" class="input-dark" placeholder="Ex: 10.5"
+             step="0.01" min="-99.99" max="1000" required style="width:16rem;">
+      <span class="sufixo">%</span>
+    </div>
+    <button class="btn-ajuste"><span>Aplicar nos marcados</span><span class="seta">→</span></button>
+    <p class="dica" style="width:100%; font-size:.78rem; margin:0;">Positivo = Aumento | Negativo = Desconto. Variações com preço próprio são ajustadas junto com o pai.</p>
+  </div>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const t = document.getElementById("todos");
+if (t) t.addEventListener("change", () =>
+  document.querySelectorAll(".item").forEach(c => c.checked = t.checked));
+</script>
+{% endblock %}

@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% block title %}{% if modo == "criar" %}Novo Usuário{% else %}Editar Usuário{% endif %}{% endblock %}
+
+{% block content %}
+<div class="cabecalho-config">
+  <h1><i class="bi bi-people"></i>{% if modo == "criar" %}Novo Usuário{% else %}Editar Usuário{% endif %}</h1>
+</div>
+
+{% include "configuracoes/_tabs.html" %}
+
+{% if erro %}
+<div class="alerta alerta-danger mt-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span>{{ erro }}</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% endif %}
+
+{% if sucesso == "senha_resetada" %}
+<div class="alerta alerta-success mt-3" role="alert">
+  <i class="bi bi-check-circle-fill"></i>
+  <span>Senha atualizada com sucesso!</span>
+  <button type="button" class="fechar-alerta" onclick="this.closest('.alerta').remove()">&times;</button>
+</div>
+{% endif %}
+
+<!-- ── Dados cadastrais ─────────────────────────────────────────────── -->
+<div class="card-config mt-3">
+  <div class="card-titulo"><i class="bi bi-person-badge"></i>Dados Cadastrais</div>
+
+  <form method="POST"
+        action="{% if modo == 'criar' %}/configuracoes/usuarios/criar{% else %}/configuracoes/usuarios/{{ usuario.id }}/editar{% endif %}"
+        class="formulario-vertical" id="form-usuario">
+
+    <div class="campo-cfg">
+      <label for="nome">Nome completo *</label>
+      <input type="text" id="nome" name="nome"
+             value="{{ usuario.nome if usuario else '' }}" required maxlength="150">
+    </div>
+
+    <div class="campo-cfg">
+      <label for="email">E-mail *</label>
+      <input type="email" id="email" name="email"
+             value="{{ usuario.email if usuario else '' }}" required maxlength="200">
+    </div>
+
+    {% if modo == "criar" %}
+    <div class="campo-cfg">
+      <label for="senha">Senha inicial *</label>
+      <input type="password" id="senha" name="senha" required minlength="6"
+             maxlength="100" placeholder="Mínimo 6 caracteres">
+      <small>
+        O usuário poderá trocar depois; você também pode resetar a qualquer momento na tela de edição.
+      </small>
+    </div>
+    {% endif %}
+
+    <div class="campo-cfg">
+      <label for="cargo_id">Setor *</label>
+      <select id="cargo_id" name="cargo_id" required {% if usuario and usuario.cargo and
+              usuario.cargo.eh_vendedor %}disabled{% endif %}>
+        <option value="">Selecione um setor...</option>
+        {% for cargo in cargos %}
+        <option value="{{ cargo.id }}" data-eh-vendedor="{{ 'true' if cargo.eh_vendedor else 'false' }}" {%
+          if usuario and usuario.cargo_id==cargo.id %}selected{% endif %}>
+          {{ cargo.nome }}{% if cargo.nome == "Administrador" %} (acesso total){% endif %}
+        </option>
+        {% endfor %}
+      </select>
+      {% if usuario and usuario.cargo and usuario.cargo.nome == "Administrador" %}
+      <small style="color: var(--warning);">
+        <i class="bi bi-shield-lock-fill"></i>
+        Este usuário é Administrador. Se ele for o único ativo com este cargo,
+        o sistema impedirá trocar o setor dele (não pode ficar sem nenhum admin).
+      </small>
+      {% elif usuario and usuario.cargo and usuario.cargo.eh_vendedor %}
+      <small style="color: var(--warning);">
+        <i class="bi bi-lock-fill"></i>
+        Este usuário pertence a um setor de Vendedor e não pode ser movido para
+        outro setor. Para desfazer, exclua o usuário.
+      </small>
+      <input type="hidden" name="cargo_id" value="{{ usuario.cargo_id }}">
+      {% endif %}
+    </div>
+
+    <!-- ── Vínculo com Vendedor Bling — só aparece se o setor selecionado for Vendedor ── -->
+    {% if not (usuario and usuario.cargo and usuario.cargo.eh_vendedor) %}
+    <div id="bloco-vendedor-bling" class="campo-cfg d-none">
+      <label for="input-busca-vendedor">Vincular a um Vendedor do Bling *</label>
+      <div class="d-flex gap-2 mb-2">
+        <input type="text" id="input-busca-vendedor" style="flex:1;"
+               placeholder="Nome do vendedor no Bling" autocomplete="off">
+        <button type="button" id="btn-buscar-vendedor" class="btn-secundario-cfg">Buscar</button>
+      </div>
+
+      <div id="alerta-erro-vendedor" class="alerta alerta-danger d-none" style="padding: .6rem .9rem; font-size:.78rem;"></div>
+      <div id="resultados-vendedor" class="d-flex flex-column gap-2"></div>
+
+      <!-- Vendedor confirmado -->
+      <div id="vendedor-confirmado" class="alerta alerta-success d-none justify-content-between" style="padding: .6rem .9rem;">
+        <div>
+          <i class="bi bi-check-circle-fill"></i>
+          Vendedor selecionado: <strong id="texto-vendedor-confirmado"></strong>
+        </div>
+        <button type="button" id="btn-trocar-vendedor" class="btn-secundario-cfg" style="padding: .2rem .6rem;">
+          Trocar
+        </button>
+      </div>
+
+      <!-- Campo real enviado no POST -->
+      <input type="hidden" id="id_vendedor_bling" name="id_vendedor_bling" value="">
+
+      <small>
+        Obrigatório para setores do tipo Vendedor. Depois de criado, este vínculo
+        não pode ser desfeito exceto excluindo o usuário.
+      </small>
+    </div>
+    {% endif %}
+
+    {% if modo == "editar" and usuario.cargo and usuario.cargo.eh_vendedor %}
+    <div class="card-config mt-3">
+      <div class="card-titulo"><i class="bi bi-person-badge"></i>Dados de Vendedor (Bling)</div>
+      <div class="formulario-vertical">
+        {% if vinculo %}
+        <div class="row" style="font-size:.82rem; color:var(--text-main);">
+          <div style="display:flex; gap:.5rem; margin-bottom:.4rem;"><strong style="width:110px; color:var(--text-main);">Nome</strong> {{ vinculo.nome or "—" }}</div>
+          <div style="display:flex; gap:.5rem; margin-bottom:.4rem;"><strong style="width:110px; color:var(--text-main);">Contato</strong> {{ vinculo.contato or "—" }}</div>
+          <div style="display:flex; gap:.5rem; margin-bottom:.4rem;"><strong style="width:110px; color:var(--text-main);">Comissão</strong> {{ vinculo.comissao ~ "%" if vinculo.comissao is not none else "—" }}</div>
+          <div style="display:flex; gap:.5rem;">
+            <strong style="width:110px; color:var(--text-main);">Cadastro</strong>
+            {% if vinculo.cadastro_completo %}
+              <span class="status-pill ativo-status">Completo</span>
+            {% else %}
+              <span class="status-pill" style="color: var(--danger); border: 1px solid var(--danger-border); background: var(--danger-bg);">Pendente (primeiro login)</span>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted-app mb-0" style="font-size:.8rem;">Vínculo não encontrado.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="acoes-form-cfg">
+      <button type="submit" class="btn-azul">
+        <i class="bi bi-check-circle"></i>
+        {% if modo == "criar" %}Criar Usuário{% else %}Salvar Alterações{% endif %}
+      </button>
+      <a href="/configuracoes/usuarios" class="btn-cancelar-cfg">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<!-- ── Reset de senha — só aparece ao editar um usuário já existente ─── -->
+{% if modo == "editar" %}
+<div class="card-config mt-4">
+  <div class="card-titulo"><i class="bi bi-key-fill"></i>Alterar Senha</div>
+  <div class="formulario-vertical">
+    <p class="text-muted-app mb-3" style="font-size:.8rem;">
+      Define uma nova senha diretamente para este usuário — ele não recebe e-mail,
+      a troca é imediata.
+    </p>
+    <form method="POST" action="/configuracoes/usuarios/{{ usuario.id }}/resetar-senha"
+          class="d-flex gap-2 flex-wrap align-items-end"
+          onsubmit="return confirm('Definir uma nova senha para {{ usuario.nome }}?');">
+      <div class="campo-cfg" style="flex: 1 1 280px;">
+        <label for="nova_senha">Nova Senha *</label>
+        <input type="password" id="nova_senha" name="nova_senha" required minlength="6"
+               maxlength="100" placeholder="Mínimo 6 caracteres">
+      </div>
+      <button type="submit" class="btn-verde" style="margin-bottom: 0;">
+        <i class="bi bi-key"></i> Resetar Senha
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="zona-perigo">
+  <div class="card-titulo"><i class="bi bi-exclamation-triangle-fill"></i>Zona de Perigo</div>
+  <div class="corpo">
+    <p class="text-muted-app mb-3" style="font-size:.8rem;">
+      Exclui o usuário permanentemente — inclusive vínculo de vendedor, se houver.
+      Ação irreversível. Prefira <strong>Inativar</strong> se só quer bloquear o acesso.
+    </p>
+    <form method="POST" action="/configuracoes/usuarios/{{ usuario.id }}/excluir"
+          onsubmit="return confirm('Excluir permanentemente {{ usuario.nome }}? Esta ação não pode ser desfeita.');">
+      <button type="submit" class="btn-danger-outline">
+        <i class="bi bi-trash-fill"></i> Excluir Usuário Permanentemente
+      </button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        "use strict";
+
+        const selectCargo = document.getElementById("cargo_id");
+        const blocoVendedor = document.getElementById("bloco-vendedor-bling");
+        if (!selectCargo || !blocoVendedor) return; // form de edição com cargo já travado — nada a fazer
+
+        const inputBusca = document.getElementById("input-busca-vendedor");
+        const btnBuscar = document.getElementById("btn-buscar-vendedor");
+        const resultados = document.getElementById("resultados-vendedor");
+        const alertaErro = document.getElementById("alerta-erro-vendedor");
+        const vendedorConfirmado = document.getElementById("vendedor-confirmado");
+        const textoVendedorConf = document.getElementById("texto-vendedor-confirmado");
+        const btnTrocarVendedor = document.getElementById("btn-trocar-vendedor");
+        const inputIdVendedor = document.getElementById("id_vendedor_bling");
+        const formUsuario = selectCargo.closest("form");
+
+        function cargoSelecionadoEhVendedor() {
+            const opcao = selectCargo.options[selectCargo.selectedIndex];
+            return !!opcao && opcao.dataset.ehVendedor === "true";
+        }
+
+        function atualizarVisibilidade() {
+            const ehVendedor = cargoSelecionadoEhVendedor();
+            blocoVendedor.classList.toggle("d-none", !ehVendedor);
+            inputIdVendedor.required = ehVendedor;
+        }
+
+        selectCargo.addEventListener("change", atualizarVisibilidade);
+        atualizarVisibilidade(); // estado inicial (ex: form de criar já com um setor pré-selecionado por erro de validação anterior)
+
+        function escapeHtml(texto) {
+            const div = document.createElement("div");
+            div.textContent = texto ?? "";
+            return div.innerHTML;
+        }
+
+        function mostrarErro(mensagem) {
+            alertaErro.textContent = mensagem;
+            alertaErro.classList.remove("d-none");
+        }
+
+        function ocultarErro() {
+            alertaErro.classList.add("d-none");
+        }
+
+        async function buscarVendedores() {
+            const termo = inputBusca.value.trim();
+            if (termo.length < 2) {
+                mostrarErro("Digite ao menos 2 caracteres para buscar.");
+                return;
+            }
+            ocultarErro();
+
+            btnBuscar.disabled = true;
+            btnBuscar.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+            try {
+                const resp = await fetch(`vendedores/buscar?termo=${encodeURIComponent(termo)}`);
+                const dados = await resp.json();
+
+                if (!resp.ok) {
+                    mostrarErro(dados.erro || "Erro ao buscar vendedores.");
+                    resultados.innerHTML = "";
+                    return;
+                }
+
+                renderizarResultados(dados.vendedores || []);
+            } catch (e) {
+                mostrarErro("Falha de conexão ao buscar vendedores.");
+            } finally {
+                btnBuscar.disabled = false;
+                btnBuscar.textContent = "Buscar";
+            }
+        }
+
+        function renderizarResultados(vendedores) {
+            resultados.innerHTML = "";
+
+            if (vendedores.length === 0) {
+                resultados.innerHTML = `<p class="text-muted-app mb-0" style="font-size:.83rem;">Nenhum vendedor encontrado.</p>`;
+                return;
+            }
+
+            vendedores.forEach((vendedor) => {
+                const card = document.createElement("div");
+                card.className = "cliente-card d-flex justify-content-between align-items-center";
+                card.style.cssText = "border:1px solid var(--border-subtle); border-radius:8px; padding:.6rem .9rem; cursor:pointer; transition:.15s;";
+                card.innerHTML = `
+                <div class="fw-semibold">${escapeHtml(vendedor.nome)}</div>
+                <i class="bi bi-chevron-right text-muted-app"></i>
+            `;
+                card.addEventListener("click", () => confirmarVendedor(vendedor));
+                resultados.appendChild(card);
+            });
+        }
+
+        function confirmarVendedor(vendedor) {
+            inputIdVendedor.value = vendedor.id;
+            textoVendedorConf.textContent = vendedor.nome;
+            vendedorConfirmado.classList.remove("d-none");
+            vendedorConfirmado.classList.add("d-flex");
+            resultados.innerHTML = "";
+            inputBusca.value = "";
+            inputBusca.closest("div").classList.add("d-none");
+        }
+
+        btnTrocarVendedor.addEventListener("click", () => {
+            inputIdVendedor.value = "";
+            vendedorConfirmado.classList.add("d-none");
+            vendedorConfirmado.classList.remove("d-flex");
+            inputBusca.closest("div").classList.remove("d-none");
+        });
+
+        btnBuscar.addEventListener("click", buscarVendedores);
+        inputBusca.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); buscarVendedores(); }
+        });
+
+        // Trava client-side extra: impede submit sem vendedor escolhido quando obrigatório
+        formUsuario.addEventListener("submit", (e) => {
+            if (cargoSelecionadoEhVendedor() && !inputIdVendedor.value) {
+                e.preventDefault();
+                mostrarErro("Selecione um vendedor do Bling antes de salvar.");
+            }
+        });
+    })();
+</script>
+{% endblock %}

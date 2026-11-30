@@ -1,0 +1,11 @@
+{% if pag.paginas > 1 %}
+<div class="d-flex justify-content-between align-items-center mt-3">
+  {% if pag.pagina > 1 %}
+  <a class="btn-outline-dark" href="?{{ qs }}{{ '&' if qs }}pagina={{ pag.pagina - 1 }}"><i class="bi bi-arrow-left"></i>Anterior</a>
+  {% else %}<span></span>{% endif %}
+  <span class="text-muted-app" style="font-size:.83rem;">Página {{ pag.pagina }} de {{ pag.paginas }} · {{ pag.total }} registro(s)</span>
+  {% if pag.pagina < pag.paginas %}
+  <a class="btn-outline-dark" href="?{{ qs }}{{ '&' if qs }}pagina={{ pag.pagina + 1 }}">Próxima<i class="bi bi-arrow-right"></i></a>
+  {% else %}<span></span>{% endif %}
+</div>
+{% endif %}

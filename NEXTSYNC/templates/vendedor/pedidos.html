@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Área do Vendedor — Bling Automação{% endblock %}
+
+{% block content %}
+
+<!-- ── Cabeçalho ──────────────────────────────────────────────── -->
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div>
+    <h1><i class="bi bi-person-badge me-2" style="color: var(--primary);"></i>Área do Vendedor</h1>
+    <p class="subtitle">
+      {% if eh_vendedor %}
+      Acompanhe seus pedidos e o status de cada um.
+      {% else %}
+      Acompanhe os pedidos por vendedor.
+      {% endif %}
+    </p>
+  </div>
+  <a href="/pedido/novo" class="btn btn-primary align-self-start">
+    <i class="bi bi-cart-plus me-1"></i>Novo Pedido
+  </a>
+</div>
+
+<!-- Erro de integração inativa -->
+{% if erro %}
+<div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+  <i class="bi bi-exclamation-triangle-fill me-2 flex-shrink-0"></i>
+  <div>
+    {{ erro }}
+    <a href="/dashboard" class="alert-link ms-1">Ir para o Dashboard</a>
+  </div>
+</div>
+{% endif %}
+
+{% if not erro %}
+
+<!-- ── Filtro por vendedor (só aparece para quem NÃO é vendedor) ── -->
+{% if not eh_vendedor %}
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <p class="section-label mb-3">
+      <i class="bi bi-funnel me-1"></i>Filtrar por Vendedor
+    </p>
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-6 col-lg-4">
+        <label for="id_vendedor" class="form-label fw-semibold" style="font-size:.875rem;">
+          Vendedor
+        </label>
+        <select id="id_vendedor" name="id_vendedor" class="form-select">
+          <option value="" {% if not id_vendedor_selecionado %}selected{% endif %}>— Todos os vendedores —</option>
+          {% for v in vendedores_disponiveis %}
+          <option value="{{ v.id }}" {% if id_vendedor_selecionado==v.id | string %}selected{% endif %}>
+            {{ v.nome }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary fw-semibold">
+          <i class="bi bi-search me-1"></i>Filtrar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-light border mb-4 d-flex align-items-center" style="font-size:.85rem;">
+  <i class="bi bi-info-circle text-primary me-2"></i>
+  Exibindo os pedidos vinculados a <strong class="mx-1">{{ vendedor_nome or "você" }}</strong>.
+</div>
+{% endif %}
+
+<!-- ── Tabela de pedidos ──────────────────────────────────── -->
+<div class="card">
+  <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center gap-2">
+    <span class="fw-semibold" style="font-size:.9rem;">
+      Pedidos
+      {% if not eh_vendedor and vendedor_nome %}
+      — {{ vendedor_nome }}
+      {% endif %}
+    </span>
+    {% if pedidos %}
+    <span class="badge bg-secondary" style="font-size:.7rem;">
+      {{ pedidos | length }} pedido{{ 's' if pedidos | length != 1 else '' }}
+    </span>
+    {% endif %}
+  </div>
+
+  {% if pedidos %}
+  <div class="table-responsive">
+    <table class="table table-app mb-0">
+      <thead>
+        <tr>
+          <th>Nº Pedido</th>
+          <th>Data</th>
+          <th>Cliente</th>
+          <th>Status Bling</th>
+          <th>Situação</th>
+          <th class="text-end">Total (R$)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pedido in pedidos %}
+        <tr>
+          <td class="mono fw-semibold">#{{ pedido.numero or pedido.id }}</td>
+          <td style="color:#64748b; font-size:.83rem;">{{ pedido.data or '—' }}</td>
+          <td>{{ (pedido.contato or {}).get('nome') or '—' }}</td>
+          <td>
+            {% if pedido.situacao_nome and pedido.situacao_nome != '—' %}
+            {% set situacao = pedido.situacao_nome | lower %}
+            {% if situacao == 'em aberto' %}
+            <span class="badge-situacao-aberto">{{ pedido.situacao_nome }}</span>
+            {% elif situacao == 'atendido' %}
+            <span class="badge-situacao-atendido">{{ pedido.situacao_nome }}</span>
+            {% elif situacao == 'cancelado' %}
+            <span class="badge-situacao-cancelado">{{ pedido.situacao_nome }}</span>
+            {% else %}
+            <span class="">{{ pedido.situacao_nome }}</span>
+            {% endif %}
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if pode_atualizar_situacao %}
+            <form method="post" action="/area-vendedor/situacao" class="m-0">
+              <input type="hidden" name="pedido_id" value="{{ pedido.id }}">
+              <input type="hidden" name="id_vendedor" value="{{ id_vendedor_selecionado or '' }}">
+              <select name="situacao" class="form-select form-select-sm" style="min-width:170px;"
+                      onchange="this.form.submit()">
+                {% if not pedido.situacao_op %}<option value="" selected disabled>— definir —</option>{% endif %}
+                {% for e in etapas %}
+                <option value="{{ e }}" {{ 'selected' if pedido.situacao_op == e }}>{{ e }}</option>
+                {% endfor %}
+              </select>
+            </form>
+            {% else %}
+              {% if pedido.situacao_op %}<span class="badge bg-secondary">{{ pedido.situacao_op }}</span>
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            {% endif %}
+          </td>
+            {% if valor_total %}
+            {{ '%.2f'|format(valor_total) | replace('.', ',') }}
+            {% else %}
+            —
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <p class="fw-semibold mb-1">Nenhum pedido encontrado</p>
+    <p style="font-size:.85rem;">
+      {% if eh_vendedor %}
+      Você ainda não possui pedidos em aberto.
+      {% else %}
+      Nenhum pedido para o filtro selecionado.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+{% endif %} {# fim if not erro #}
+
+{% endblock %}
