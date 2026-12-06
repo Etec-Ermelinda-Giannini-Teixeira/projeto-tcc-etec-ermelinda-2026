@@ -3,8 +3,7 @@
 Trabalho de Conclusão de Curso (2026). Plataforma web de automação de processos administrativos e fiscais para empresas, com foco no atacado têxtil B2B. Integra a API v3 do Bling por OAuth 2.0 e utiliza PostgreSQL multi-tenant.
 
 > [!WARNING]
-> **Ambiente de produção:** o sistema hospedado utiliza integrações e dados operacionais. Não utilize o ambiente publicado para testes de emissão fiscal, alteração de preços, envio de e-mails ou outras operações reais sem autorização da empresa responsável. Para testes, utilize uma instância local com banco e credenciais próprios de homologação. Não compartilhe senhas, tokens ou dados de clientes.
-
+> **Ambiente de produção:** o sistema hospedado utiliza integrações e dados operacionais.
 **Acesso:** [NextSYNC no Render](https://projeto-tcc-3onz.onrender.com/auth/login). Autenticação por conta autorizada e integração Bling configurada pela empresa.
 
 ## Funcionalidades do TCC
